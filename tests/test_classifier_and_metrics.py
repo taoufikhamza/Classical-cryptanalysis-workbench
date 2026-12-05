@@ -1,0 +1,64 @@
+"""Unit tests for the blind classifier, metrics evaluator, and challenge solver."""
+
+import random
+import unittest
+
+from crypto_bench.challenge import create_demo_challenge_file, load_challenge_items, solve_challenge_batch
+from crypto_bench.ciphers import CaesarCipher, SubstitutionCipher, VigenereCipher
+from crypto_bench.classifier import BlindCryptanalyzer
+from crypto_bench.metrics import evaluate_attack, levenshtein_similarity
+
+SAMPLE_FR = (
+    "L evaluation experimentale d un banc d essai de cryptanalyse repose sur des mesures "
+    "objectives telles que le temps d execution, le taux de reussite exacte et la qualite "
+    "linguistique du texte retrouve. Lorsqu un algorithme inconnu est employe sur un message "
+    "assez long, l indice de coincidence et les repetitions de n grammes orientent la decision."
+)
+
+
+class TestClassifierAndMetrics(unittest.TestCase):
+    def test_blind_classifier_identifies_all_three_families(self) -> None:
+        analyzer = BlindCryptanalyzer()
+
+        ct_caesar = CaesarCipher().encrypt(SAMPLE_FR, 11)
+        res_c = analyzer.analyze_blind(ct_caesar, lang="auto")
+        self.assertEqual(res_c.final_cipher, "caesar")
+        self.assertEqual(res_c.detected_language, "fr")
+        self.assertEqual(res_c.attack_result.recovered_key, 11)
+
+        sub_key = SubstitutionCipher.generate_key(random.Random(99))
+        ct_subst = SubstitutionCipher().encrypt(SAMPLE_FR, sub_key)
+        res_s = analyzer.analyze_blind(ct_subst, lang="auto")
+        self.assertEqual(res_s.final_cipher, "substitution")
+        self.assertGreaterEqual(
+            levenshtein_similarity(SAMPLE_FR, res_s.attack_result.recovered_plaintext), 90.0
+        )
+
+        ct_vig = VigenereCipher().encrypt(SAMPLE_FR, "RESEAU")
+        res_v = analyzer.analyze_blind(ct_vig, lang="auto")
+        self.assertEqual(res_v.final_cipher, "vigenere")
+        self.assertEqual(res_v.attack_result.recovered_key, "RESEAU")
+
+        eval_rec = evaluate_attack(SAMPLE_FR, "vigenere", "RESEAU", res_v.attack_result)
+        self.assertTrue(eval_rec.success)
+        self.assertEqual(eval_rec.char_accuracy_pct, 100.0)
+
+    def test_short_word_caesar_detection(self) -> None:
+        analyzer = BlindCryptanalyzer()
+        res = analyzer.analyze_blind("erqmrxu", lang="auto")
+        self.assertEqual(res.final_cipher, "caesar")
+        self.assertEqual(res.attack_result.recovered_key, 3)
+        self.assertEqual(res.attack_result.recovered_plaintext, "bonjour")
+
+    def test_challenge_demo_batch(self) -> None:
+        demo_path = create_demo_challenge_file("data/challenge_demo.json")
+        items = load_challenge_items(demo_path)
+        self.assertEqual(len(items), 6)
+        results = solve_challenge_batch(items)
+        self.assertEqual(len(results), 6)
+        for r in results:
+            self.assertGreaterEqual(r["linguistic_score"], 55.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

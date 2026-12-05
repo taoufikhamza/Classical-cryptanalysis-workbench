@@ -1,0 +1,322 @@
+[
+  {
+    "id": "CHAL-01",
+    "alpha_length": 225,
+    "detected_language": "fr",
+    "statistical_prediction": "caesar",
+    "final_cipher": "caesar",
+    "confidence": 0.99,
+    "selected_attack": "caesar_brute_force",
+    "recovered_key": 17,
+    "linguistic_score": 90.77,
+    "global_ioc": 0.0844,
+    "best_period": 13,
+    "best_periodic_ioc": 0.08792,
+    "kasiski_top": [
+      {
+        "length": 2,
+        "score": 42
+      },
+      {
+        "length": 4,
+        "score": 23
+      },
+      {
+        "length": 8,
+        "score": 21
+      }
+    ],
+    "periodic_ioc": {
+      "1": 0.0844,
+      "2": 0.08279,
+      "3": 0.083,
+      "4": 0.0799,
+      "5": 0.08525,
+      "6": 0.07996,
+      "7": 0.08651,
+      "8": 0.08415,
+      "9": 0.08444,
+      "10": 0.08538,
+      "11": 0.07995,
+      "12": 0.07402,
+      "13": 0.08792,
+      "14": 0.08554,
+      "15": 0.08444,
+      "16": 0.08452
+    },
+    "elapsed_ms": 1449.097,
+    "reasoning": [
+      "Score linguistique César très élevé (90.8/100, marge +68.5 vs 2e décalage).",
+      "IoC global mesuré = 0.0844 (attendu FR: 0.0778)."
+    ],
+    "ciphertext_preview": "Cr tipgkrercpjv ivgfjv jli c fsjvimrkzfe grkzvekv uvj wivhlvetvj, uvj ivgvkzkzfej vk uvj ivxlcrizkvj erklivccvj gifgivj ...",
+    "recovered_plaintext": "La cryptanalyse repose sur l observation patiente des frequences, des repetitions et des regularites naturelles propres a chaque langue ecrite. Meme un message court laisse entrevoir sa structure lorsque l espace des cles reste limite a vingt six decalages possibles."
+  },
+  {
+    "id": "CHAL-02",
+    "alpha_length": 365,
+    "detected_language": "fr",
+    "statistical_prediction": "vigenere",
+    "final_cipher": "vigenere",
+    "confidence": 0.98,
+    "selected_attack": "vigenere_hybrid",
+    "recovered_key": "CLES",
+    "linguistic_score": 90.01,
+    "global_ioc": 0.04618,
+    "best_period": 12,
+    "best_periodic_ioc": 0.08495,
+    "kasiski_top": [
+      {
+        "length": 2,
+        "score": 57
+      },
+      {
+        "length": 4,
+        "score": 55
+      },
+      {
+        "length": 8,
+        "score": 29
+      }
+    ],
+    "periodic_ioc": {
+      "1": 0.04618,
+      "2": 0.05963,
+      "3": 0.04706,
+      "4": 0.08251,
+      "5": 0.04802,
+      "6": 0.06059,
+      "7": 0.04416,
+      "8": 0.07947,
+      "9": 0.04526,
+      "10": 0.05834,
+      "11": 0.04769,
+      "12": 0.08495,
+      "13": 0.04104,
+      "14": 0.05952,
+      "15": 0.04696,
+      "16": 0.0781
+    },
+    "elapsed_ms": 1940.676,
+    "reasoning": [
+      "IoC global abaissé (0.0462 < 0.058) : profil polyalphabétique.",
+      "Pic d'IoC périodique net à L=12 (0.0849, gain +0.0388).",
+      "Test de Kasiski positif (37 n-grammes répétés)."
+    ],
+    "ciphertext_preview": "Flrk npw htzxgezpwu smkvzvasfik, np gzkqjjgxifv asdalphjlfwvtumg l pgprxwoaw vqyrw n tpdwdmgp o yfg diuwcmlg lfkqwyw elv...",
+    "recovered_plaintext": "Dans les protocoles historiques, le chiffrement polyalphabetique a longtemps donne l illusion d une securite absolue car chaque lettre claire pouvait prendre plusieurs formes differentes selon sa position dans la phrase. Pourtant, des que le texte depasse quelques centaines de caracteres, les methodes de Kasiski et de Friedman retrouvent rapidement la periode cachee et reduisent le probleme a une serie de decalages elementaires."
+  },
+  {
+    "id": "CHAL-03",
+    "alpha_length": 342,
+    "detected_language": "fr",
+    "statistical_prediction": "substitution",
+    "final_cipher": "substitution",
+    "confidence": 0.98,
+    "selected_attack": "substitution_heuristic",
+    "recovered_key": "CRYPTOGAHZXBDFJKLMNQSUVIWE",
+    "linguistic_score": 90.66,
+    "global_ioc": 0.07837,
+    "best_period": 14,
+    "best_periodic_ioc": 0.09512,
+    "kasiski_top": [
+      {
+        "length": 2,
+        "score": 76
+      },
+      {
+        "length": 4,
+        "score": 47
+      },
+      {
+        "length": 3,
+        "score": 42
+      }
+    ],
+    "periodic_ioc": {
+      "1": 0.07837,
+      "2": 0.07853,
+      "3": 0.07721,
+      "4": 0.07745,
+      "5": 0.07753,
+      "6": 0.07592,
+      "7": 0.089,
+      "8": 0.07831,
+      "9": 0.07681,
+      "10": 0.0802,
+      "11": 0.07598,
+      "12": 0.07892,
+      "13": 0.07961,
+      "14": 0.09512,
+      "15": 0.07694,
+      "16": 0.07541
+    },
+    "elapsed_ms": 2411.659,
+    "reasoning": [
+      "IoC global élevé (0.0784 >= 0.058) : conservation statistique monoalphabétique.",
+      "Pas de saut bas→haut caractéristique de Vigenère (IoC global=0.0784, L=14→0.0951)."
+    ],
+    "ciphertext_preview": "Bjmnlst bc rhityqhjf ckkbhlstt c b cbkacrtq mtnqt yjfnqcfqt qjsq cs bjfg ps dtnncgt, b hfphyt pt yjhfyhptfyt ptdtsmt hpt...",
+    "recovered_plaintext": "Lorsque la bixection appliquee a l alphabet reste constante tout au long du message, l indice de coincidence demeure identique a celui de la langue d origine. Une attaque par simple classement frequentiel echoue souvent sur les lettres intermediaires, mais le recuit simule guide par un modele de quadrigrammes parvient a reconstruire integralement la table de substitution en quelques fractions de seconde."
+  },
+  {
+    "id": "CHAL-04",
+    "alpha_length": 294,
+    "detected_language": "en",
+    "statistical_prediction": "vigenere",
+    "final_cipher": "vigenere",
+    "confidence": 0.98,
+    "selected_attack": "vigenere_hybrid",
+    "recovered_key": "SECURITE",
+    "linguistic_score": 86.26,
+    "global_ioc": 0.03882,
+    "best_period": 8,
+    "best_periodic_ioc": 0.05875,
+    "kasiski_top": [
+      {
+        "length": 2,
+        "score": 10
+      },
+      {
+        "length": 4,
+        "score": 9
+      },
+      {
+        "length": 8,
+        "score": 8
+      }
+    ],
+    "periodic_ioc": {
+      "1": 0.03882,
+      "2": 0.04305,
+      "3": 0.03759,
+      "4": 0.04755,
+      "5": 0.03964,
+      "6": 0.04266,
+      "7": 0.03567,
+      "8": 0.05875,
+      "9": 0.03423,
+      "10": 0.04161,
+      "11": 0.0375,
+      "12": 0.0476,
+      "13": 0.03948,
+      "14": 0.04286,
+      "15": 0.03481,
+      "16": 0.05482
+    },
+    "elapsed_ms": 1492.984,
+    "reasoning": [
+      "IoC global abaissé (0.0388 < 0.058) : profil polyalphabétique.",
+      "Pic d'IoC périodique net à L=8 (0.0587, gain +0.0199).",
+      "Test de Kasiski positif (9 n-grammes répétés)."
+    ],
+    "ciphertext_preview": "Arhiiutxasp mvknvaxa lvtbik sp lzohvgyu grbaieevctie jgypxrbbsfw cm nmep sw euimyyd ipazvxijmpa. Npxrwzgl r zxtwevceo di...",
+    "recovered_plaintext": "Information security relies on rigorous mathematical foundations as well as careful engineering. Whenever a repeating keyword transforms consecutive blocks of plaintext, the overall index of coincidence falls toward the random baseline, while columns spaced by the true period recover the characteristic distribution of ordinary English prose."
+  },
+  {
+    "id": "CHAL-05",
+    "alpha_length": 217,
+    "detected_language": "en",
+    "statistical_prediction": "substitution",
+    "final_cipher": "substitution",
+    "confidence": 0.98,
+    "selected_attack": "substitution_heuristic",
+    "recovered_key": "BENCHMARKPFGIJLODQSTUVWXYZ",
+    "linguistic_score": 80.87,
+    "global_ioc": 0.06503,
+    "best_period": 5,
+    "best_periodic_ioc": 0.07649,
+    "kasiski_top": [
+      {
+        "length": 2,
+        "score": 27
+      },
+      {
+        "length": 7,
+        "score": 17
+      },
+      {
+        "length": 14,
+        "score": 17
+      }
+    ],
+    "periodic_ioc": {
+      "1": 0.06503,
+      "2": 0.06695,
+      "3": 0.06281,
+      "4": 0.06866,
+      "5": 0.07649,
+      "6": 0.06514,
+      "7": 0.06943,
+      "8": 0.07555,
+      "9": 0.05742,
+      "10": 0.07567,
+      "11": 0.06757,
+      "12": 0.06811,
+      "13": 0.06075,
+      "14": 0.06811,
+      "15": 0.07565,
+      "16": 0.07234
+    },
+    "elapsed_ms": 3096.921,
+    "reasoning": [
+      "IoC global élevé (0.0650 >= 0.058) : conservation statistique monoalphabétique.",
+      "Pas de saut bas→haut caractéristique de Vigenère (IoC global=0.0650, L=5→0.0765)."
+    ],
+    "ciphertext_preview": "Ilchqj ehjnribqfkja mqbihwlqfs hvbgubth hvhqy bgalqktri ujchq kchjtknbg nljcktkljs, ihbsuqkja hxhnutklj gbthjny, fhy qhn...",
+    "recovered_plaintext": "Modern benchmarking frameworks evaluate every algorithm under identical conditions, measuring execution latency, key recovery rate, character accuracy, and sensitivity to message length so that strengths and failure modes become completely transparent."
+  },
+  {
+    "id": "CHAL-06",
+    "alpha_length": 165,
+    "detected_language": "fr",
+    "statistical_prediction": "caesar",
+    "final_cipher": "caesar",
+    "confidence": 0.99,
+    "selected_attack": "caesar_brute_force",
+    "recovered_key": 9,
+    "linguistic_score": 88.06,
+    "global_ioc": 0.07443,
+    "best_period": 7,
+    "best_periodic_ioc": 0.0838,
+    "kasiski_top": [
+      {
+        "length": 2,
+        "score": 27
+      },
+      {
+        "length": 7,
+        "score": 23
+      },
+      {
+        "length": 14,
+        "score": 18
+      }
+    ],
+    "periodic_ioc": {
+      "1": 0.07443,
+      "2": 0.07295,
+      "3": 0.07475,
+      "4": 0.06774,
+      "5": 0.07348,
+      "6": 0.07194,
+      "7": 0.0838,
+      "8": 0.07393,
+      "9": 0.06471,
+      "10": 0.07083,
+      "11": 0.07792,
+      "12": 0.07234,
+      "13": 0.06581,
+      "14": 0.07186,
+      "15": 0.07515,
+      "16": 0.07551
+    },
+    "elapsed_ms": 240.957,
+    "reasoning": [
+      "Score linguistique César très élevé (88.1/100, marge +67.2 vs 2e décalage).",
+      "IoC global mesuré = 0.0744 (attendu FR: 0.0778)."
+    ],
+    "ciphertext_preview": "LNMNAWRNALAHYCXPAJVVNWNLXWCRNWCJDLDWNBYJLNWRYXWLCDJCRXWJORWMNENARORNAZDNUNBRWMRLJCNDABBCJCRBCRZDNBNCUNBVXMNUNBMNWPAJVVNB...",
+    "recovered_plaintext": "CEDERNIERCRYPTOGRAMMENECONTIENTAUCUNESPACENIPONCTUATIONAFINDEVERIFIERQUELESINDICATEURSSTATISTIQUESETLESMODELESDENGRAMMESFONCTIONNENTMEMESANSDECOUPAGELEXICALPREALABLE"
+  }
+]

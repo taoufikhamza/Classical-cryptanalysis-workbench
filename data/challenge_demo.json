@@ -1,0 +1,35 @@
+{
+  "description": "Jeu de cryptogrammes inconnus de démonstration — Cryptanalyse classique",
+  "challenges": [
+    {
+      "id": "CHAL-01",
+      "ciphertext": "Cr tipgkrercpjv ivgfjv jli c fsjvimrkzfe grkzvekv uvj wivhlvetvj, uvj ivgvkzkzfej vk uvj ivxlcrizkvj erklivccvj gifgivj r tyrhlv crexlv vtizkv. Dvdv le dvjjrxv tflik crzjjv vekivmfzi jr jkiltkliv cfijhlv c vjgrtv uvj tcvj ivjkv czdzkv r mzexk jzo uvtrcrxvj gfjjzscvj.",
+      "lang": "auto"
+    },
+    {
+      "id": "CHAL-02",
+      "ciphertext": "Flrk npw htzxgezpwu smkvzvasfik, np gzkqjjgxifv asdalphjlfwvtumg l pgprxwoaw vqyrw n tpdwdmgp o yfg diuwcmlg lfkqwyw elv ujlumg wilvci unlmjg asmxlml rciffci hnfwagfvk hzvegd hahqijgyxwu didqy ws rzwavtsf flrk nl tztlww. Rzyjvlrl, fpw iwp pw vpblg oihcdww sfidsfik eprlctrwu oi ucceuvpvwu, wik opxzqoik fp Osutwck px vg Qvagoqsp ciltzyngyx jcamvgxifv we hgcmgfp gsesiw ge vwffmkgyx dg avgdwieg l yfg dijkp hw fpgsnlkwu ppwoprlctvwu.",
+      "lang": "auto"
+    },
+    {
+      "id": "CHAL-03",
+      "ciphertext": "Bjmnlst bc rhityqhjf ckkbhlstt c b cbkacrtq mtnqt yjfnqcfqt qjsq cs bjfg ps dtnncgt, b hfphyt pt yjhfyhptfyt ptdtsmt hptfqhlst c ytbsh pt bc bcfgst p jmhghft. Sft cqqclst kcm nhdkbt ybcnntdtfq omtlstfqhtb tyajst njsutfq nsm btn btqqmtn hfqtmdtphchmtn, dchn bt mtyshq nhdsbt gshpt kcm sf djptbt pt lscpmhgmcddtn kcmuhtfq c mtyjfnqmshmt hfqtgmcbtdtfq bc qcrbt pt nsrnqhqsqhjf tf lstblstn omcyqhjfn pt ntyjfpt.",
+      "lang": "auto"
+    },
+    {
+      "id": "CHAL-04",
+      "ciphertext": "Arhiiutxasp mvknvaxa lvtbik sp lzohvgyu grbaieevctie jgypxrbbsfw cm nmep sw euimyyd ipazvxijmpa. Npxrwzgl r zxtwevceo diqaqlu bkefwhiiul ggruytcmmni dffkdw gj rfrqgxwbv, nym hzwvcfc qghwb qz twbrumfyekx jspnm kwpejh vbv ztrvso vraxparg, qyqei usnodvl wheeyu jr xzi vllm iijmqx imvsnit nym vlsvcwkmkmkxkw uqlxjmdokqhr gj qluqgejc Ghxtbwz ttijm.",
+      "lang": "auto"
+    },
+    {
+      "id": "CHAL-05",
+      "ciphertext": "Ilchqj ehjnribqfkja mqbihwlqfs hvbgubth hvhqy bgalqktri ujchq kchjtknbg nljcktkljs, ihbsuqkja hxhnutklj gbthjny, fhy qhnlvhqy qbth, nrbqbnthq bnnuqbny, bjc shjsktkvkty tl ihssbah ghjatr sl trbt stqhjatrs bjc mbkguqh ilchs ehnlih nlioghthgy tqbjsobqhjt.",
+      "lang": "auto"
+    },
+    {
+      "id": "CHAL-06",
+      "ciphertext": "LNMNAWRNALAHYCXPAJVVNWNLXWCRNWCJDLDWNBYJLNWRYXWLCDJCRXWJORWMNENARORNAZDNUNBRWMRLJCNDABBCJCRBCRZDNBNCUNBVXMNUNBMNWPAJVVNBOXWLCRXWWNWCVNVNBJWBMNLXDYJPNUNGRLJUYANJUJKUN",
+      "lang": "auto"
+    }
+  ]
+}

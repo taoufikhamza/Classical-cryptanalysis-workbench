@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plateforme de Cryptanalyse Classique</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- ENTRY SPLASH SCREEN -->
+  <section id="intro-screen" class="intro-screen">
+    <div class="intro-card">
+      <div class="intro-emblem" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <path d="M9.5 11.5 11 13l3.5-3.5"></path>
+        </svg>
+      </div>
+      <span class="intro-pill">Protocoles de Sécurité &amp; Cryptanalyse</span>
+      <h1 class="intro-title">Plateforme de Cryptanalyse Classique</h1>
+      <p class="intro-subtitle">
+        Banc d'essai expérimental et système d'identification adaptative pour l'étude des chiffrements
+        <strong>César</strong>, <strong>Substitution monoalphabétique</strong> et <strong>Vigenère</strong>.
+      </p>
+
+      <div class="intro-decode-box" aria-label="Démonstration de décryptage">
+        <span class="decode-tag" id="intro-decode-status">DÉCHIFFREMENT EN COURS</span>
+        <code id="intro-decode-text" class="mono">...</code>
+      </div>
+
+      <div class="intro-pillars">
+        <div class="pillar-item">
+          <span class="pillar-num">01</span>
+          <div>
+            <strong>7 Attaques Comparatives</strong>
+            <small>Brute Force, Fréquences, Kasiski, IoC, Hybride &amp; Recuit Simulé</small>
+          </div>
+        </div>
+        <div class="pillar-item">
+          <span class="pillar-num">02</span>
+          <div>
+            <strong>Classificateur Aveugle</strong>
+            <small>Détection automatique langue + algorithme (99,07 % de précision)</small>
+          </div>
+        </div>
+        <div class="pillar-item">
+          <span class="pillar-num">03</span>
+          <div>
+            <strong>Benchmark &amp; Challenge</strong>
+            <small>Évaluation multi-tailles (50–2000) et solveur de lots inconnus</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="intro-actions">
+        <button class="btn btn-primary intro-cta" id="btn-enter-platform" type="button">
+          Entrer dans la Plateforme
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand brand-clickable" id="btn-back-intro" title="Revenir à l'écran d'accueil" role="button" tabindex="0">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9.5 11.5 11 13l3.5-3.5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Plateforme de Cryptanalyse Classique</h1>
+          <p class="subtitle">César · Substitution monoalphabétique · Vigenère — Analyse adaptative et évaluation comparative</p>
+        </div>
+      </div>
+      <nav class="nav-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="analyzer">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Analyseur Aveugle
+        </button>
+        <button class="tab-btn" data-tab="encrypt">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Atelier Chiffrement
+        </button>
+        <button class="tab-btn" data-tab="benchmark">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg>
+          Benchmark &amp; Limites
+        </button>
+        <button class="tab-btn" data-tab="challenge">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+          Challenge Final
+        </button>
+        <button class="tab-btn" data-tab="methodology">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          Méthodologie
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: BLIND ANALYZER -->
+    <section id="tab-analyzer" class="tab-panel active">
+      <div class="hero-strip">
+        <div class="hero-step">
+          <span class="step-num">1</span>
+          <div>
+            <strong>Collez ou choisissez un exemple</strong>
+            <p>Sans indiquer l'algorithme ni la clé</p>
+          </div>
+        </div>
+        <div class="hero-arrow" aria-hidden="true">→</div>
+        <div class="hero-step">
+          <span class="step-num">2</span>
+          <div>
+            <strong>Diagnostic statistique</strong>
+            <p>IoC, Kasiski, χ² et entropie de Shannon</p>
+          </div>
+        </div>
+        <div class="hero-arrow" aria-hidden="true">→</div>
+        <div class="hero-step">
+          <span class="step-num">3</span>
+          <div>
+            <strong>Déchiffrement automatique</strong>
+            <p>Clé, texte clair et comparatif des 7 attaques</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Analyse et Cryptanalyse Aveugle d'un Message Inconnu</h2>
+            <p class="muted">Sélectionnez un jeu d'essai en 1 clic ou collez votre propre cryptogramme ci-dessous.</p>
+          </div>
+        </div>
+
+        <div class="preset-cards">
+          <button class="preset-card" id="preset-caesar" type="button">
+            <span class="preset-icon bg-emerald-soft text-emerald">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            </span>
+            <div>
+              <strong>Tester César (FR)</strong>
+              <small>Décalage k=14 · Brute Force</small>
+            </div>
+          </button>
+          <button class="preset-card" id="preset-subst" type="button">
+            <span class="preset-icon bg-amber-soft text-amber">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+            </span>
+            <div>
+              <strong>Tester Substitution (FR)</strong>
+              <small>Permutation S₂₆ · Recuit Simulé</small>
+            </div>
+          </button>
+          <button class="preset-card" id="preset-vig" type="button">
+            <span class="preset-icon bg-cobalt-soft text-cobalt">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </span>
+            <div>
+              <strong>Tester Vigenère (EN)</strong>
+              <small>Clé L=8 · Kasiski + IoC</small>
+            </div>
+          </button>
+          <button class="preset-card" id="preset-nospace" type="button">
+            <span class="preset-icon bg-slate-soft text-slate">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+            </span>
+            <div>
+              <strong>Tester Sans Espaces (FR)</strong>
+              <small>Flux continu A–Z · Vigenère</small>
+            </div>
+          </button>
+        </div>
+
+        <textarea id="cipher-input" rows="5" placeholder="Collez un cryptogramme inconnu (César, Substitution ou Vigenère, avec ou sans espaces)..."></textarea>
+
+        <div class="controls-row">
+          <div class="control-item">
+            <label for="lang-select">Modèle linguistique :</label>
+            <select id="lang-select">
+              <option value="auto" selected>Détection automatique (FR / EN)</option>
+              <option value="fr">Français (FR)</option>
+              <option value="en">Anglais (EN)</option>
+            </select>
+          </div>
+          <label class="checkbox-item">
+            <input type="checkbox" id="compare-all-check" checked />
+            Comparer simultanément les 7 attaques du banc d'essai
+          </label>
+          <button class="btn btn-primary" id="btn-analyze">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Lancer l'Analyse
+          </button>
+        </div>
+      </div>
+
+      <div id="analyze-results" class="hidden">
+        <div id="short-text-warning" class="advisory-banner hidden">
+          <svg class="ico text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span id="short-text-warning-msg"></span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-cobalt">
+            <div class="kpi-top">
+              <span class="kpi-label">Famille identifiée</span>
+              <svg class="kpi-ico text-cobalt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <strong class="kpi-value" id="res-cipher">—</strong>
+            <span class="kpi-sub" id="res-confidence">Confiance : —</span>
+          </div>
+          <div class="kpi-card kpi-emerald">
+            <div class="kpi-top">
+              <span class="kpi-label">Attaque sélectionnée</span>
+              <svg class="kpi-ico text-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <strong class="kpi-value kpi-value-sm" id="res-attack">—</strong>
+            <span class="kpi-sub" id="res-lang">Langue : —</span>
+          </div>
+          <div class="kpi-card kpi-amber">
+            <div class="kpi-top">
+              <span class="kpi-label">Clé retrouvée</span>
+              <svg class="kpi-ico text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            </div>
+            <strong class="kpi-value mono" id="res-key">—</strong>
+            <span class="kpi-sub" id="res-ioc">IoC : —</span>
+          </div>
+          <div class="kpi-card kpi-slate">
+            <div class="kpi-top">
+              <span class="kpi-label">Qualité linguistique</span>
+              <svg class="kpi-ico text-slate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+            </div>
+            <strong class="kpi-value text-emerald" id="res-score">—</strong>
+            <span class="kpi-sub" id="res-entropy">Entropie H : —</span>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Texte clair reconstitué</h3>
+              <span class="badge" id="res-time-badge">— ms</span>
+            </div>
+            <pre id="res-plaintext" class="plaintext-box"></pre>
+            <div class="controls-row" style="margin-top:0.4rem;">
+              <button class="btn btn-sm" id="btn-copy-plain">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copier le texte
+              </button>
+              <button class="btn btn-sm" id="btn-export-analysis">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Exporter JSON
+              </button>
+              <span class="muted" id="res-chi2-delta"></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Justification statistique du classificateur</h3>
+            <ul id="res-reasoning" class="reasoning-list"></ul>
+            <div class="sub-block">
+              <h4>Candidats de période — Examen de Kasiski</h4>
+              <div id="res-kasiski" class="chip-row"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card hidden" id="key-mapping-card">
+          <h3>Correspondance alphabétique retrouvée (Clair → Chiffré)</h3>
+          <div id="key-mapping-grid" class="alpha-grid"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card chart-card">
+            <div class="card-header" style="margin-bottom:0.45rem;">
+              <h3>Distribution fréquentielle observée vs référence</h3>
+              <span class="muted chart-hint" id="freq-hover-info">Survolez une lettre</span>
+            </div>
+            <canvas id="freq-canvas" width="620" height="260"></canvas>
+          </div>
+          <div class="card chart-card">
+            <div class="card-header" style="margin-bottom:0.45rem;">
+              <h3>Profil d'Indice de Coïncidence périodique (L = 1..16)</h3>
+              <span class="muted chart-hint" id="ioc-hover-info">Survolez une période</span>
+            </div>
+            <canvas id="ioc-canvas" width="620" height="260"></canvas>
+          </div>
+        </div>
+
+        <div class="card hidden" id="extra-diag-card">
+          <h3 id="extra-diag-title">Détails d'optimisation / Candidats</h3>
+          <div id="extra-diag-body"></div>
+        </div>
+
+        <div class="card hidden" id="comparison-card">
+          <h3>Comparatif simultané des 7 attaques sur ce cryptogramme</h3>
+          <div class="table-wrap">
+            <table id="comparison-table">
+              <thead>
+                <tr>
+                  <th>Famille</th>
+                  <th>Technique d'attaque</th>
+                  <th>Clé retrouvée</th>
+                  <th>Score ling.</th>
+                  <th>Temps (ms)</th>
+                  <th>Aperçu du texte</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ENCRYPT PLAYGROUND -->
+    <section id="tab-encrypt" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Atelier de Chiffrement &amp; Génération de Cas de Test</h2>
+            <p class="muted">Chiffrez un message avec la clé de votre choix et envoyez-le en 1 clic vers l'Analyseur Aveugle.</p>
+          </div>
+          <span class="formula-pill mono" id="enc-formula">E_K(x_i) = (x_i + K_{i mod L}) mod 26</span>
+        </div>
+        <div class="controls-row" style="margin-top:0; margin-bottom:0.85rem;">
+          <div class="control-item">
+            <label for="enc-cipher">Algorithme :</label>
+            <select id="enc-cipher">
+              <option value="caesar">César (décalage 0..25)</option>
+              <option value="substitution">Substitution monoalphabétique</option>
+              <option value="vigenere" selected>Vigenère (clé périodique)</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <label for="enc-key">Clé (vide = aléatoire) :</label>
+            <input type="text" id="enc-key" placeholder="Ex: 11, SECURITE ou mot-clé..." />
+          </div>
+          <label class="checkbox-item">
+            <input type="checkbox" id="enc-preserve" checked />
+            Préserver espaces et ponctuation
+          </label>
+        </div>
+        <textarea id="enc-plain" rows="5">La securite des protocoles repose sur la solidite mathematique des primitives cryptographiques, mais aussi sur l analyse rigoureuse des faiblesses statistiques. Plus un cryptogramme classique est long, plus sa signature frequentielle devient exploitable par un banc d essai automatise.</textarea>
+        <div class="controls-row" style="margin-top:0.55rem; justify-content:space-between;">
+          <span id="enc-length-status" class="muted"></span>
+          <button class="btn btn-sm" id="btn-fill-sample-plain" type="button">Remplir avec un texte d'exemple adapté</button>
+        </div>
+        <div class="controls-row">
+          <button class="btn btn-primary" id="btn-encrypt">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Chiffrer le message
+          </button>
+          <button class="btn btn-emerald hidden" id="btn-send-to-analyzer">
+            Envoyer vers l'Analyseur Aveugle →
+          </button>
+        </div>
+        <div id="enc-output-box" class="hidden" style="margin-top:1rem;">
+          <p class="muted" style="margin-bottom:0.4rem;">
+            Clé appliquée : <strong id="enc-used-key" class="mono text-cobalt"></strong> &nbsp;|&nbsp;
+            Longueur alphabétique : <strong id="enc-alpha-len"></strong> caractères
+          </p>
+          <div id="enc-short-warn" class="advisory-banner hidden" style="margin-bottom:0.6rem;">
+            <span><strong>Note :</strong> ce cryptogramme ne contient que <strong id="enc-warn-len"></strong> lettres. L'Analyseur Aveugle fonctionne sans connaître la clé : en dessous de 50 lettres, les statistiques sont instables pour Vigenère ou Substitution.</span>
+          </div>
+          <pre id="enc-cipher-out" class="plaintext-box"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BENCHMARK & PLOTS -->
+    <section id="tab-benchmark" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Résultats Expérimentaux &amp; Analyse des Limites</h2>
+            <p class="muted" id="bench-meta-info">Chargement des résultats...</p>
+          </div>
+          <div class="preset-group">
+            <button class="btn btn-sm" id="btn-export-bench-json">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Exporter JSON
+            </button>
+            <button class="btn btn-primary" id="btn-run-bench">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+              Recalculer le Benchmark
+            </button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="bench-kpis" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header" style="margin-bottom:0.5rem;">
+            <h3>Comparaison globale des 7 attaques</h3>
+            <select id="bench-filter-family" aria-label="Filtrer par famille">
+              <option value="all">Toutes les familles</option>
+              <option value="caesar">César</option>
+              <option value="substitution">Substitution</option>
+              <option value="vigenere">Vigenère</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table id="bench-summary-table">
+              <thead>
+                <tr>
+                  <th>Famille</th>
+                  <th>Attaque</th>
+                  <th>Réussite</th>
+                  <th>Clé exacte</th>
+                  <th>Préc. car.</th>
+                  <th>Score</th>
+                  <th>Temps (ms)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Matrice de confusion — Classificateur statistique</h3>
+          <div class="table-wrap">
+            <table id="confusion-table">
+              <thead>
+                <tr>
+                  <th>Réel \ Prédit</th>
+                  <th>César</th>
+                  <th>Substitution</th>
+                  <th>Vigenère</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <h4 class="sub-title">Identification aveugle par taille de message N</h4>
+          <div class="table-wrap">
+            <table id="clf-len-table">
+              <thead>
+                <tr>
+                  <th>Taille N</th>
+                  <th>Statistique pure</th>
+                  <th>Pipeline vérifié</th>
+                  <th>Préc. car. moy.</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Synthèse des seuils critiques et limites identifiées</h3>
+        <div class="limits-grid">
+          <div class="limit-box">
+            <h4>César</h4>
+            <p><strong>Brute force + score linguistique</strong> atteint <strong>100 %</strong> dès N = 50 caractères. L'analyse fréquentielle naïve (<code>max → E</code>) chute sur textes courts (N ≤ 100) où les fluctuations aléatoires déplacent la lettre dominante.</p>
+          </div>
+          <div class="limit-box">
+            <h4>Substitution monoalphabétique</h4>
+            <p>Le classement fréquentiel simple échoue (<strong>0 %</strong> de réussite globale) à cause des inversions de rangs intermédiaires. Le <strong>recuit simulé guidé par quadrigrammes</strong> devient fiable dès <strong>N ≥ 200</strong> et atteint ~99 % à N ≥ 500.</p>
+          </div>
+          <div class="limit-box">
+            <h4>Vigenère</h4>
+            <p><strong>Kasiski</strong> dépend des répétitions de trigrammes et peine lorsque N/L est faible ou L ≥ 12 (biais des petits diviseurs). L'approche <strong>hybride (Kasiski + IoC + raffinement 4-grammes)</strong> atteint <strong>100 %</strong> dès N ≥ 200.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Cas d'échec extraits automatiquement du banc d'essai</h3>
+        <div class="table-wrap">
+          <table id="failures-table">
+            <thead>
+              <tr>
+                <th>Échantillon</th>
+                <th>Famille</th>
+                <th>Attaque</th>
+                <th>Taille N</th>
+                <th>Clé L</th>
+                <th>Préc. car.</th>
+                <th>Score ling.</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Graphiques expérimentaux (cliquez pour agrandir)</h3>
+          <span class="muted">Figures exportées dans <code>data/results/plots/</code></span>
+        </div>
+        <div class="plots-grid" id="plots-gallery"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHALLENGE FINAL -->
+    <section id="tab-challenge" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Challenge Final — Traitement de Cryptogrammes Inconnus</h2>
+            <p class="muted">Importez un fichier (.json / .txt) ou collez des cryptogrammes inédits (1 par ligne) sans annoncer ni la langue ni l'algorithme.</p>
+          </div>
+          <div class="preset-group">
+            <label class="btn btn-sm file-label">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Importer (.json / .txt)
+              <input type="file" id="chal-file-input" accept=".json,.txt" hidden />
+            </label>
+            <button class="btn btn-sm" id="btn-load-demo-chal">Charger jeu démo (6 textes)</button>
+            <button class="btn btn-primary" id="btn-solve-chal">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Résoudre le Challenge
+            </button>
+          </div>
+        </div>
+        <textarea id="chal-input" rows="6" placeholder='Format JSON [{"id": "C1", "ciphertext": "..."}] ou texte brut (1 cryptogramme par ligne)...'></textarea>
+        <div class="controls-row hidden" id="chal-export-row">
+          <button class="btn btn-sm" id="btn-download-chal">Exporter rapport JSON</button>
+          <button class="btn btn-sm" id="btn-download-chal-csv">Exporter tableau CSV</button>
+        </div>
+      </div>
+      <div id="chal-results-grid" class="chal-grid"></div>
+    </section>
+
+    <!-- TAB 5: METHODOLOGY & ARCHITECTURE DIAGRAMS -->
+    <section id="tab-methodology" class="tab-panel">
+      <div class="card">
+        <h3>Schéma des trois familles de chiffrement étudiées</h3>
+        <div class="limits-grid">
+          <div class="cipher-diagram-card">
+            <svg viewBox="0 0 280 96" class="diagram-svg" aria-hidden="true">
+              <rect x="6" y="10" width="268" height="76" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+              <text x="18" y="34" font-size="11" font-weight="700" fill="#1e40af">CÉSAR · Décalage fixe k ∈ [0..25]</text>
+              <rect x="18" y="46" width="54" height="24" rx="4" fill="#dbeafe"/><text x="45" y="62" text-anchor="middle" font-size="11" font-family="Consolas" fill="#0f172a">A B C</text>
+              <path d="M80 58 L128 58" stroke="#1e40af" stroke-width="2"/><polygon points="128,54 136,58 128,62" fill="#1e40af"/>
+              <text x="106" y="51" text-anchor="middle" font-size="10" font-weight="700" fill="#059669">+k</text>
+              <rect x="142" y="46" width="54" height="24" rx="4" fill="#ecfdf5" stroke="#a7f3d0"/><text x="169" y="62" text-anchor="middle" font-size="11" font-family="Consolas" fill="#0f172a">D E F</text>
+              <text x="234" y="62" text-anchor="middle" font-size="10" fill="#64748b">|K| = 26</text>
+            </svg>
+            <p class="muted">Espace de clés réduit : cassé exhaustivement par brute force + classement linguistique.</p>
+          </div>
+
+          <div class="cipher-diagram-card">
+            <svg viewBox="0 0 280 96" class="diagram-svg" aria-hidden="true">
+              <rect x="6" y="10" width="268" height="76" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+              <text x="18" y="34" font-size="11" font-weight="700" fill="#d97706">SUBSTITUTION · Bijection σ ∈ S₂₆</text>
+              <rect x="18" y="46" width="54" height="24" rx="4" fill="#fef3c7"/><text x="45" y="62" text-anchor="middle" font-size="11" font-family="Consolas" fill="#0f172a">E A S</text>
+              <path d="M76 52 L134 64 M76 64 L134 52" stroke="#d97706" stroke-width="1.8"/>
+              <rect x="142" y="46" width="54" height="24" rx="4" fill="#fffbeb" stroke="#fcd34d"/><text x="169" y="62" text-anchor="middle" font-size="11" font-family="Consolas" fill="#0f172a">Q Z M</text>
+              <text x="234" y="62" text-anchor="middle" font-size="10" fill="#64748b">|K| = 26!</text>
+            </svg>
+            <p class="muted">Conserve l'IoC de la langue : résolu par recuit simulé guidé par quadrigrammes.</p>
+          </div>
+
+          <div class="cipher-diagram-card">
+            <svg viewBox="0 0 280 96" class="diagram-svg" aria-hidden="true">
+              <rect x="6" y="10" width="268" height="76" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+              <text x="18" y="34" font-size="11" font-weight="700" fill="#059669">VIGENÈRE · Clé périodique K₁..K_L</text>
+              <rect x="18" y="46" width="24" height="24" rx="4" fill="#dbeafe"/><text x="30" y="62" text-anchor="middle" font-size="10" font-family="Consolas" fill="#0f172a">K₁</text>
+              <rect x="46" y="46" width="24" height="24" rx="4" fill="#ecfdf5"/><text x="58" y="62" text-anchor="middle" font-size="10" font-family="Consolas" fill="#0f172a">K₂</text>
+              <rect x="74" y="46" width="24" height="24" rx="4" fill="#fef3c7"/><text x="86" y="62" text-anchor="middle" font-size="10" font-family="Consolas" fill="#0f172a">K₃</text>
+              <path d="M106 58 L142 58" stroke="#059669" stroke-width="2"/><polygon points="142,54 150,58 142,62" fill="#059669"/>
+              <text x="208" y="62" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">L colonnes César</text>
+            </svg>
+            <p class="muted">Aplatit l'IoC global : Kasiski et l'IoC périodique exposent la période <em>L</em>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Architecture du pipeline décisionnel aveugle</h3>
+        <svg viewBox="0 0 920 155" class="flowchart-svg" role="img" aria-label="Pipeline de classification et cryptanalyse">
+          <defs>
+            <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#1e40af"/>
+            </marker>
+          </defs>
+          <rect x="10" y="45" width="150" height="62" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="85" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Cryptogramme</text>
+          <text x="85" y="90" text-anchor="middle" font-size="10.5" fill="#475569">Inconnu (FR / EN)</text>
+
+          <line x1="160" y1="76" x2="196" y2="76" stroke="#1e40af" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="200" y="38" width="185" height="76" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="292" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">1. Indicateurs statistiques</text>
+          <text x="292" y="83" text-anchor="middle" font-size="10.5" fill="#334155">IoC global · IoC(L) · Kasiski</text>
+          <text x="292" y="99" text-anchor="middle" font-size="10.5" fill="#334155">Entropie H · Score César 26</text>
+
+          <line x1="385" y1="76" x2="425" y2="40" stroke="#1e40af" stroke-width="1.8" marker-end="url(#arr)"/>
+          <line x1="385" y1="76" x2="425" y2="76" stroke="#1e40af" stroke-width="1.8" marker-end="url(#arr)"/>
+          <line x1="385" y1="76" x2="425" y2="115" stroke="#1e40af" stroke-width="1.8" marker-end="url(#arr)"/>
+
+          <rect x="430" y="14" width="215" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+          <text x="537" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">César → Brute Force 4-grammes</text>
+
+          <rect x="430" y="58" width="215" height="36" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+          <text x="537" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Substitution → Recuit Simulé</text>
+
+          <rect x="430" y="102" width="215" height="36" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.4"/>
+          <text x="537" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">Vigenère → Hybride Kasiski+IoC</text>
+
+          <line x1="645" y1="32" x2="688" y2="70" stroke="#1e40af" stroke-width="1.8" marker-end="url(#arr)"/>
+          <line x1="645" y1="76" x2="688" y2="76" stroke="#1e40af" stroke-width="1.8" marker-end="url(#arr)"/>
+          <line x1="645" y1="120" x2="688" y2="82" stroke="#1e40af" stroke-width="1.8" marker-end="url(#arr)"/>
+
+          <rect x="692" y="38" width="214" height="76" rx="8" fill="#0f172a" stroke="#0f172a"/>
+          <text x="799" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Vérification &amp; Verdict</text>
+          <text x="799" y="84" text-anchor="middle" font-size="10.5" fill="#cbd5e1">Clé · Texte clair · Score /100</text>
+          <text x="799" y="100" text-anchor="middle" font-size="10.5" fill="#34d399">99,07 % précision globale</text>
+        </svg>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Indicateurs mathématiques &amp; Références</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Indicateur</th>
+                  <th>Formule / Principe</th>
+                  <th>Référence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Indice de Coïncidence</strong></td>
+                  <td class="mono">Σ nᵢ(nᵢ−1) / [N(N−1)]</td>
+                  <td>FR: 0.0778 · EN: 0.0667 · Aléa: 0.0385</td>
+                </tr>
+                <tr>
+                  <td><strong>Entropie de Shannon</strong></td>
+                  <td class="mono">H(X) = −Σ pᵢ log₂(pᵢ)</td>
+                  <td>Langue naturelle ≈ 4.0 bits · Uniforme = 4.70</td>
+                </tr>
+                <tr>
+                  <td><strong>Distance du χ²</strong></td>
+                  <td class="mono">Σ (Oᵢ − Eᵢ)² / Eᵢ</td>
+                  <td>Minimisée lors de l'alignement de colonnes</td>
+                </tr>
+                <tr>
+                  <td><strong>Score N-grammes</strong></td>
+                  <td class="mono">Log-vraisemblance 4-grammes + lexique</td>
+                  <td>Normalisé sur [0, 100] pour classer les candidats</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Protocole expérimental sans fuite de données</h3>
+          <ol class="step-list">
+            <li><strong>Calibration disjointe</strong> : les tables bigrammes, trigrammes et quadrigrammes sont estimées sur un corpus de prose totalement séparé du corpus d'évaluation.</li>
+            <li><strong>Multi-tailles &amp; multi-langues</strong> : évaluation sur <em>N</em> ∈ {50, 100, 200, 500, 1000, 2000} caractères en Français et en Anglais.</li>
+            <li><strong>Métriques unifiées</strong> : temps d'exécution (ms), taux de réussite (%), exactitude de clé (%), précision caractère/mot (%) et score linguistique.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox Modal for PNG Plots -->
+  <div id="plot-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <strong id="modal-title">Figure</strong>
+        <button class="btn btn-sm" id="modal-close">Fermer</button>
+      </div>
+      <img id="modal-img" src="" alt="Graphique agrandi" />
+    </div>
+  </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
