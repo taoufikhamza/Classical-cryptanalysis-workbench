@@ -168,8 +168,8 @@ def evaluate_attack(
     ed_sim = levenshtein_similarity(plaintext, result.recovered_plaintext)
     k_metrics = key_recovery_metrics(true_cipher, true_key, result.recovered_key, plaintext)
 
-    # An attack is considered successful if exact key was found OR >= 90% of plaintext recovered cleanly
-    success = bool(k_metrics["exact_key_match"] or c_acc >= 90.0)
+    # Cahier des charges (Section 5.2): success when >= 95% of characters are recovered
+    success = bool(c_acc >= 95.0)
 
     return EvaluationRecord(
         cipher_family=true_cipher,

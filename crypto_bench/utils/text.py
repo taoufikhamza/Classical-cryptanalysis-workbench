@@ -1,4 +1,4 @@
-"""Text normalization and alphabet utilities for classical cryptanalysis."""
+"""Text normalization, punctuation handling, and alphabet utilities."""
 
 from __future__ import annotations
 
@@ -16,9 +16,30 @@ _LIGATURE_MAP = {
     "ß": "ss",
 }
 
+_PUNCTUATION_NORMALIZE = {
+    "’": "'",
+    "‘": "'",
+    "`": "'",
+    "“": '"',
+    "”": '"',
+    "–": "-",
+    "—": "-",
+    "…": "...",
+}
+
+PUNCTUATION_CHARS = frozenset(",.;:!?'-()[]\"«»/")
+
+
+def normalize_punctuation(text: str) -> str:
+    """Normalize typographic apostrophes, quotes, and dashes to standard ASCII punctuation."""
+    for src, dst in _PUNCTUATION_NORMALIZE.items():
+        text = text.replace(src, dst)
+    return text
+
 
 def strip_accents(text: str) -> str:
     """Normalize accented Latin characters and ligatures into plain ASCII letters."""
+    text = normalize_punctuation(text)
     for src, dst in _LIGATURE_MAP.items():
         text = text.replace(src, dst)
     normalized = unicodedata.normalize("NFD", text)
@@ -36,23 +57,38 @@ def normalize_preserve_layout(text: str) -> str:
     return strip_accents(text).upper()
 
 
+def count_punctuation(text: str) -> dict[str, int]:
+    """Count punctuation characters present in text (after typographic normalization)."""
+    norm = normalize_punctuation(text)
+    counts: dict[str, int] = {}
+    for ch in norm:
+        if ch in PUNCTUATION_CHARS:
+            counts[ch] = counts.get(ch, 0) + 1
+    return counts
+
+
 def apply_letter_transform(text: str, alpha_transform: str) -> str:
     """Project transformed A-Z letters back onto the layout (case & punctuation) of text.
 
-    Args:
-        text: Original text containing letters and non-letter characters.
-        alpha_transform: Transformed A-Z string of length matching alpha count in text.
+    Preserves spaces, digits, line breaks, and all punctuation marks (',', ':', ';', '.', etc.).
     """
     cleaned = strip_accents(text)
     out: list[str] = []
     idx = 0
+    limit = len(alpha_transform)
     for ch in cleaned:
         if "A" <= ch <= "Z":
-            out.append(alpha_transform[idx].upper())
-            idx += 1
+            if idx < limit:
+                out.append(alpha_transform[idx].upper())
+                idx += 1
+            else:
+                out.append(ch)
         elif "a" <= ch <= "z":
-            out.append(alpha_transform[idx].lower())
-            idx += 1
+            if idx < limit:
+                out.append(alpha_transform[idx].lower())
+                idx += 1
+            else:
+                out.append(ch)
         else:
             out.append(ch)
     return "".join(out)

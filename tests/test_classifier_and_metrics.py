@@ -3,7 +3,12 @@
 import random
 import unittest
 
-from crypto_bench.challenge import create_demo_challenge_file, load_challenge_items, solve_challenge_batch
+from crypto_bench.challenge import (
+    create_demo_challenge_file,
+    load_challenge_items,
+    parse_challenge_text,
+    solve_challenge_batch,
+)
 from crypto_bench.ciphers import CaesarCipher, SubstitutionCipher, VigenereCipher
 from crypto_bench.classifier import BlindCryptanalyzer
 from crypto_bench.metrics import evaluate_attack, levenshtein_similarity
@@ -50,14 +55,43 @@ class TestClassifierAndMetrics(unittest.TestCase):
         self.assertEqual(res.attack_result.recovered_key, 3)
         self.assertEqual(res.attack_result.recovered_plaintext, "bonjour")
 
-    def test_challenge_demo_batch(self) -> None:
+    def test_challenge_demo_batch_with_punctuation(self) -> None:
         demo_path = create_demo_challenge_file("data/challenge_demo.json")
         items = load_challenge_items(demo_path)
-        self.assertEqual(len(items), 6)
+        self.assertEqual(len(items), 7)
         results = solve_challenge_batch(items)
-        self.assertEqual(len(results), 6)
+        self.assertEqual(len(results), 7)
         for r in results:
-            self.assertGreaterEqual(r["linguistic_score"], 55.0)
+            self.assertGreaterEqual(r["linguistic_score"], 65.0)
+        # Verify punctuation preservation and stream-indexed Vigenere recovery
+        self.assertIn(":", results[0]["recovered_plaintext"])
+        self.assertIn("'", results[0]["recovered_plaintext"])
+        self.assertEqual(results[6]["final_cipher"], "vigenere")
+        self.assertEqual(results[6]["recovered_key"], "FLUX")
+        self.assertEqual(results[6]["indexing_mode"], "full_stream_with_punctuation")
+
+    def test_ascii_caesar_and_challenge_parser(self) -> None:
+        raw_plain = "L'analyse cryptographique : virgules, deux-points et ponctuation ! Simple test."
+        ascii_ct = "".join(
+            chr((ord(ch) - 32 + 5) % 95 + 32) if 32 <= ord(ch) <= 126 else ch
+            for ch in raw_plain
+        )
+        res = BlindCryptanalyzer().analyze_blind(ascii_ct, lang="auto")
+        self.assertEqual(res.final_cipher, "caesar")
+        self.assertEqual(res.attack_result.recovered_key, "ASCII+5")
+        self.assertEqual(res.attack_result.recovered_plaintext, raw_plain)
+
+        # Multi-line block parsing + ID prefix stripping + short edge case
+        parsed = parse_challenge_text(
+            "CHAL-01: " + CaesarCipher().encrypt(SAMPLE_FR, 4) + "\n\n---\n\n??!",
+            split_mode="auto",
+        )
+        self.assertEqual(len(parsed), 2)
+        self.assertEqual(parsed[0]["id"], "CHAL-01")
+        batch = solve_challenge_batch(parsed)
+        self.assertEqual(batch[0]["final_cipher"], "caesar")
+        self.assertEqual(batch[0]["recovered_key"], 4)
+        self.assertEqual(batch[1]["quality_status"], "INCERTAIN")
 
 
 if __name__ == "__main__":

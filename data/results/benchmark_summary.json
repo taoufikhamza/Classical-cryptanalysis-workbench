@@ -19,7 +19,7 @@
     ],
     "seed": 2026,
     "statistical_classifier_accuracy_pct": 98.15,
-    "final_classifier_accuracy_pct": 99.07
+    "final_classifier_accuracy_pct": 100.0
   },
   "summary_by_attack": [
     {
@@ -31,7 +31,7 @@
       "mean_char_acc_pct": 100.0,
       "mean_word_acc_pct": 100.0,
       "mean_linguistic_score": 83.78,
-      "mean_time_ms": 60.757
+      "mean_time_ms": 46.482
     },
     {
       "cipher_family": "caesar",
@@ -42,7 +42,7 @@
       "mean_char_acc_pct": 85.19,
       "mean_word_acc_pct": 85.19,
       "mean_linguistic_score": 73.63,
-      "mean_time_ms": 2.1
+      "mean_time_ms": 1.785
     },
     {
       "cipher_family": "substitution",
@@ -53,40 +53,40 @@
       "mean_char_acc_pct": 30.51,
       "mean_word_acc_pct": 4.22,
       "mean_linguistic_score": 56.33,
-      "mean_time_ms": 1.83
+      "mean_time_ms": 1.676
     },
     {
       "cipher_family": "substitution",
       "attack_name": "substitution_heuristic",
       "runs": 27,
       "success_rate_pct": 70.37,
-      "exact_key_rate_pct": 14.81,
-      "mean_char_acc_pct": 82.4,
-      "mean_word_acc_pct": 71.54,
+      "exact_key_rate_pct": 11.11,
+      "mean_char_acc_pct": 82.39,
+      "mean_word_acc_pct": 71.48,
       "mean_linguistic_score": 80.97,
-      "mean_time_ms": 1445.03
+      "mean_time_ms": 1169.218
     },
     {
       "cipher_family": "vigenere",
       "attack_name": "vigenere_hybrid",
       "runs": 108,
-      "success_rate_pct": 85.19,
-      "exact_key_rate_pct": 84.26,
-      "mean_char_acc_pct": 91.05,
-      "mean_word_acc_pct": 87.54,
-      "mean_linguistic_score": 81.82,
-      "mean_time_ms": 148.98
+      "success_rate_pct": 86.11,
+      "exact_key_rate_pct": 86.11,
+      "mean_char_acc_pct": 92.44,
+      "mean_word_acc_pct": 89.52,
+      "mean_linguistic_score": 82.51,
+      "mean_time_ms": 347.387
     },
     {
       "cipher_family": "vigenere",
       "attack_name": "vigenere_ioc",
       "runs": 108,
-      "success_rate_pct": 83.33,
+      "success_rate_pct": 81.48,
       "exact_key_rate_pct": 81.48,
       "mean_char_acc_pct": 91.79,
       "mean_word_acc_pct": 85.03,
       "mean_linguistic_score": 80.44,
-      "mean_time_ms": 66.026
+      "mean_time_ms": 55.757
     },
     {
       "cipher_family": "vigenere",
@@ -97,9 +97,51 @@
       "mean_char_acc_pct": 70.42,
       "mean_word_acc_pct": 61.55,
       "mean_linguistic_score": 63.35,
-      "mean_time_ms": 49.137
+      "mean_time_ms": 42.035
     }
   ],
+  "acceptance_check": {
+    "CA02_caesar_ge_95_from_50": {
+      "value_pct": 100.0,
+      "target_pct": 95.0,
+      "passed": true
+    },
+    "CA03_vigenere_ge_90_from_500": {
+      "value_pct": 100.0,
+      "target_pct": 90.0,
+      "passed": true
+    },
+    "CA04_substitution_ge_80_from_500": {
+      "value_pct": 100.0,
+      "target_pct": 80.0,
+      "passed": true
+    },
+    "CA05_classifier_stat_ge_90_from_100": {
+      "value_pct": 100.0,
+      "target_pct": 90.0,
+      "passed": true
+    },
+    "CA05_classifier_final_ge_90_from_100": {
+      "value_pct": 100.0,
+      "target_pct": 90.0,
+      "passed": true
+    },
+    "ENF03_caesar_lt_50ms": {
+      "value_ms": 46.48,
+      "target_ms": 50.0,
+      "passed": true
+    },
+    "ENF03_vigenere_lt_250ms": {
+      "value_ms": 347.39,
+      "target_ms": 250.0,
+      "passed": false
+    },
+    "ENF03_substitution_lt_2000ms": {
+      "value_ms": 1169.22,
+      "target_ms": 2000.0,
+      "passed": true
+    }
+  },
   "by_length": [
     {
       "attack_name": "caesar_brute_force",
@@ -107,7 +149,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 78.15,
-      "mean_time_ms": 8.953
+      "mean_time_ms": 71.406
     },
     {
       "attack_name": "caesar_brute_force",
@@ -115,7 +157,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 83.87,
-      "mean_time_ms": 15.354
+      "mean_time_ms": 16.296
     },
     {
       "attack_name": "caesar_brute_force",
@@ -123,7 +165,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 84.68,
-      "mean_time_ms": 22.619
+      "mean_time_ms": 26.392
     },
     {
       "attack_name": "caesar_brute_force",
@@ -131,7 +173,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 83.86,
-      "mean_time_ms": 63.885
+      "mean_time_ms": 47.37
     },
     {
       "attack_name": "caesar_brute_force",
@@ -139,7 +181,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 85.66,
-      "mean_time_ms": 113.523
+      "mean_time_ms": 62.83
     },
     {
       "attack_name": "caesar_brute_force",
@@ -147,7 +189,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 90.54,
-      "mean_time_ms": 259.379
+      "mean_time_ms": 66.771
     },
     {
       "attack_name": "caesar_frequency",
@@ -155,7 +197,7 @@
       "success_rate_pct": 60.0,
       "mean_char_acc_pct": 60.0,
       "mean_linguistic_score": 50.83,
-      "mean_time_ms": 0.337
+      "mean_time_ms": 0.222
     },
     {
       "attack_name": "caesar_frequency",
@@ -163,7 +205,7 @@
       "success_rate_pct": 60.0,
       "mean_char_acc_pct": 60.0,
       "mean_linguistic_score": 56.38,
-      "mean_time_ms": 0.493
+      "mean_time_ms": 0.427
     },
     {
       "attack_name": "caesar_frequency",
@@ -171,7 +213,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 84.68,
-      "mean_time_ms": 0.848
+      "mean_time_ms": 0.784
     },
     {
       "attack_name": "caesar_frequency",
@@ -179,7 +221,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 83.86,
-      "mean_time_ms": 2.662
+      "mean_time_ms": 1.84
     },
     {
       "attack_name": "caesar_frequency",
@@ -187,7 +229,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 85.66,
-      "mean_time_ms": 3.377
+      "mean_time_ms": 3.279
     },
     {
       "attack_name": "caesar_frequency",
@@ -195,7 +237,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 90.54,
-      "mean_time_ms": 9.059
+      "mean_time_ms": 7.716
     },
     {
       "attack_name": "substitution_frequency",
@@ -203,7 +245,7 @@
       "success_rate_pct": 0.0,
       "mean_char_acc_pct": 24.0,
       "mean_linguistic_score": 52.85,
-      "mean_time_ms": 0.299
+      "mean_time_ms": 0.228
     },
     {
       "attack_name": "substitution_frequency",
@@ -211,7 +253,7 @@
       "success_rate_pct": 0.0,
       "mean_char_acc_pct": 19.0,
       "mean_linguistic_score": 51.46,
-      "mean_time_ms": 0.587
+      "mean_time_ms": 0.454
     },
     {
       "attack_name": "substitution_frequency",
@@ -219,7 +261,7 @@
       "success_rate_pct": 0.0,
       "mean_char_acc_pct": 30.6,
       "mean_linguistic_score": 59.12,
-      "mean_time_ms": 0.854
+      "mean_time_ms": 0.739
     },
     {
       "attack_name": "substitution_frequency",
@@ -227,7 +269,7 @@
       "success_rate_pct": 0.0,
       "mean_char_acc_pct": 33.48,
       "mean_linguistic_score": 56.17,
-      "mean_time_ms": 2.058
+      "mean_time_ms": 2.192
     },
     {
       "attack_name": "substitution_frequency",
@@ -235,7 +277,7 @@
       "success_rate_pct": 0.0,
       "mean_char_acc_pct": 34.64,
       "mean_linguistic_score": 57.66,
-      "mean_time_ms": 3.527
+      "mean_time_ms": 2.96
     },
     {
       "attack_name": "substitution_frequency",
@@ -243,7 +285,7 @@
       "success_rate_pct": 0.0,
       "mean_char_acc_pct": 57.53,
       "mean_linguistic_score": 67.29,
-      "mean_time_ms": 6.397
+      "mean_time_ms": 6.189
     },
     {
       "attack_name": "substitution_heuristic",
@@ -251,7 +293,7 @@
       "success_rate_pct": 0.0,
       "mean_char_acc_pct": 36.4,
       "mean_linguistic_score": 71.93,
-      "mean_time_ms": 288.324
+      "mean_time_ms": 150.665
     },
     {
       "attack_name": "substitution_heuristic",
@@ -259,7 +301,7 @@
       "success_rate_pct": 60.0,
       "mean_char_acc_pct": 73.6,
       "mean_linguistic_score": 76.35,
-      "mean_time_ms": 363.203
+      "mean_time_ms": 331.37
     },
     {
       "attack_name": "substitution_heuristic",
@@ -267,7 +309,7 @@
       "success_rate_pct": 80.0,
       "mean_char_acc_pct": 95.8,
       "mean_linguistic_score": 83.04,
-      "mean_time_ms": 650.606
+      "mean_time_ms": 559.071
     },
     {
       "attack_name": "substitution_heuristic",
@@ -275,15 +317,15 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 99.24,
       "mean_linguistic_score": 84.01,
-      "mean_time_ms": 1600.157
+      "mean_time_ms": 1262.782
     },
     {
       "attack_name": "substitution_heuristic",
       "text_length": 1000,
       "success_rate_pct": 100.0,
-      "mean_char_acc_pct": 99.92,
-      "mean_linguistic_score": 85.7,
-      "mean_time_ms": 3486.929
+      "mean_char_acc_pct": 99.86,
+      "mean_linguistic_score": 85.69,
+      "mean_time_ms": 2909.129
     },
     {
       "attack_name": "substitution_heuristic",
@@ -291,23 +333,23 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 99.95,
       "mean_linguistic_score": 90.56,
-      "mean_time_ms": 3534.851
+      "mean_time_ms": 2751.895
     },
     {
       "attack_name": "vigenere_hybrid",
       "text_length": 50,
       "success_rate_pct": 35.0,
-      "mean_char_acc_pct": 61.5,
-      "mean_linguistic_score": 71.19,
-      "mean_time_ms": 45.924
+      "mean_char_acc_pct": 66.0,
+      "mean_linguistic_score": 73.16,
+      "mean_time_ms": 245.281
     },
     {
       "attack_name": "vigenere_hybrid",
       "text_length": 100,
-      "success_rate_pct": 85.0,
-      "mean_char_acc_pct": 90.15,
-      "mean_linguistic_score": 80.24,
-      "mean_time_ms": 57.652
+      "success_rate_pct": 90.0,
+      "mean_char_acc_pct": 93.15,
+      "mean_linguistic_score": 81.99,
+      "mean_time_ms": 322.424
     },
     {
       "attack_name": "vigenere_hybrid",
@@ -315,7 +357,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 84.68,
-      "mean_time_ms": 87.925
+      "mean_time_ms": 452.05
     },
     {
       "attack_name": "vigenere_hybrid",
@@ -323,7 +365,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 83.86,
-      "mean_time_ms": 164.032
+      "mean_time_ms": 382.024
     },
     {
       "attack_name": "vigenere_hybrid",
@@ -331,7 +373,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 85.66,
-      "mean_time_ms": 293.756
+      "mean_time_ms": 301.325
     },
     {
       "attack_name": "vigenere_hybrid",
@@ -339,7 +381,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 90.54,
-      "mean_time_ms": 388.009
+      "mean_time_ms": 431.971
     },
     {
       "attack_name": "vigenere_ioc",
@@ -347,23 +389,23 @@
       "success_rate_pct": 35.0,
       "mean_char_acc_pct": 67.6,
       "mean_linguistic_score": 65.16,
-      "mean_time_ms": 24.807
+      "mean_time_ms": 20.627
     },
     {
       "attack_name": "vigenere_ioc",
       "text_length": 100,
-      "success_rate_pct": 75.0,
+      "success_rate_pct": 70.0,
       "mean_char_acc_pct": 88.5,
       "mean_linguistic_score": 79.24,
-      "mean_time_ms": 20.493
+      "mean_time_ms": 21.626
     },
     {
       "attack_name": "vigenere_ioc",
       "text_length": 200,
-      "success_rate_pct": 100.0,
+      "success_rate_pct": 95.0,
       "mean_char_acc_pct": 99.58,
       "mean_linguistic_score": 84.26,
-      "mean_time_ms": 31.852
+      "mean_time_ms": 37.514
     },
     {
       "attack_name": "vigenere_ioc",
@@ -371,7 +413,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 83.86,
-      "mean_time_ms": 63.24
+      "mean_time_ms": 50.182
     },
     {
       "attack_name": "vigenere_ioc",
@@ -379,7 +421,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 85.66,
-      "mean_time_ms": 124.611
+      "mean_time_ms": 101.821
     },
     {
       "attack_name": "vigenere_ioc",
@@ -387,7 +429,7 @@
       "success_rate_pct": 100.0,
       "mean_char_acc_pct": 100.0,
       "mean_linguistic_score": 90.54,
-      "mean_time_ms": 228.841
+      "mean_time_ms": 173.298
     },
     {
       "attack_name": "vigenere_kasiski",
@@ -395,7 +437,7 @@
       "success_rate_pct": 30.0,
       "mean_char_acc_pct": 44.6,
       "mean_linguistic_score": 44.88,
-      "mean_time_ms": 9.007
+      "mean_time_ms": 6.113
     },
     {
       "attack_name": "vigenere_kasiski",
@@ -403,7 +445,7 @@
       "success_rate_pct": 45.0,
       "mean_char_acc_pct": 53.55,
       "mean_linguistic_score": 54.55,
-      "mean_time_ms": 11.353
+      "mean_time_ms": 12.201
     },
     {
       "attack_name": "vigenere_kasiski",
@@ -411,7 +453,7 @@
       "success_rate_pct": 70.0,
       "mean_char_acc_pct": 78.78,
       "mean_linguistic_score": 69.27,
-      "mean_time_ms": 20.459
+      "mean_time_ms": 27.517
     },
     {
       "attack_name": "vigenere_kasiski",
@@ -419,7 +461,7 @@
       "success_rate_pct": 75.0,
       "mean_char_acc_pct": 85.84,
       "mean_linguistic_score": 71.42,
-      "mean_time_ms": 48.804
+      "mean_time_ms": 39.94
     },
     {
       "attack_name": "vigenere_kasiski",
@@ -427,7 +469,7 @@
       "success_rate_pct": 75.0,
       "mean_char_acc_pct": 85.03,
       "mean_linguistic_score": 72.19,
-      "mean_time_ms": 101.211
+      "mean_time_ms": 84.025
     },
     {
       "attack_name": "vigenere_kasiski",
@@ -435,7 +477,7 @@
       "success_rate_pct": 75.0,
       "mean_char_acc_pct": 81.25,
       "mean_linguistic_score": 74.52,
-      "mean_time_ms": 186.258
+      "mean_time_ms": 142.988
     }
   ],
   "vigenere_by_key_len": [
@@ -443,9 +485,9 @@
       "attack_name": "vigenere_hybrid",
       "text_length": 50,
       "key_length": 3,
-      "success_rate_pct": 60.0,
-      "exact_key_rate_pct": 60.0,
-      "mean_char_acc_pct": 83.6
+      "success_rate_pct": 40.0,
+      "exact_key_rate_pct": 40.0,
+      "mean_char_acc_pct": 77.2
     },
     {
       "attack_name": "vigenere_hybrid",
@@ -453,23 +495,23 @@
       "key_length": 5,
       "success_rate_pct": 20.0,
       "exact_key_rate_pct": 20.0,
-      "mean_char_acc_pct": 66.0
+      "mean_char_acc_pct": 65.6
     },
     {
       "attack_name": "vigenere_hybrid",
       "text_length": 50,
       "key_length": 8,
-      "success_rate_pct": 40.0,
-      "exact_key_rate_pct": 40.0,
-      "mean_char_acc_pct": 43.2
+      "success_rate_pct": 60.0,
+      "exact_key_rate_pct": 60.0,
+      "mean_char_acc_pct": 61.2
     },
     {
       "attack_name": "vigenere_hybrid",
       "text_length": 50,
       "key_length": 12,
       "success_rate_pct": 20.0,
-      "exact_key_rate_pct": 0.0,
-      "mean_char_acc_pct": 53.2
+      "exact_key_rate_pct": 20.0,
+      "mean_char_acc_pct": 60.0
     },
     {
       "attack_name": "vigenere_hybrid",
@@ -491,9 +533,9 @@
       "attack_name": "vigenere_hybrid",
       "text_length": 100,
       "key_length": 8,
-      "success_rate_pct": 80.0,
-      "exact_key_rate_pct": 80.0,
-      "mean_char_acc_pct": 97.4
+      "success_rate_pct": 100.0,
+      "exact_key_rate_pct": 100.0,
+      "mean_char_acc_pct": 100.0
     },
     {
       "attack_name": "vigenere_hybrid",
@@ -501,7 +543,7 @@
       "key_length": 12,
       "success_rate_pct": 60.0,
       "exact_key_rate_pct": 60.0,
-      "mean_char_acc_pct": 63.2
+      "mean_char_acc_pct": 72.6
     },
     {
       "attack_name": "vigenere_hybrid",
@@ -691,7 +733,7 @@
       "attack_name": "vigenere_ioc",
       "text_length": 100,
       "key_length": 12,
-      "success_rate_pct": 60.0,
+      "success_rate_pct": 40.0,
       "exact_key_rate_pct": 40.0,
       "mean_char_acc_pct": 63.0
     },
@@ -723,7 +765,7 @@
       "attack_name": "vigenere_ioc",
       "text_length": 200,
       "key_length": 12,
-      "success_rate_pct": 100.0,
+      "success_rate_pct": 80.0,
       "exact_key_rate_pct": 80.0,
       "mean_char_acc_pct": 98.3
     },
@@ -1042,8 +1084,8 @@
       },
       "substitution": {
         "caesar": 0,
-        "substitution": 26,
-        "vigenere": 1
+        "substitution": 27,
+        "vigenere": 0
       },
       "vigenere": {
         "caesar": 0,
@@ -1055,14 +1097,14 @@
       {
         "text_length": 50,
         "statistical_acc_pct": 90.0,
-        "final_acc_pct": 95.0,
-        "mean_char_acc_pct": 62.3
+        "final_acc_pct": 100.0,
+        "mean_char_acc_pct": 67.8
       },
       {
         "text_length": 100,
         "statistical_acc_pct": 100.0,
         "final_acc_pct": 100.0,
-        "mean_char_acc_pct": 96.3
+        "mean_char_acc_pct": 96.95
       },
       {
         "text_length": 200,
@@ -1080,7 +1122,7 @@
         "text_length": 1000,
         "statistical_acc_pct": 100.0,
         "final_acc_pct": 100.0,
-        "mean_char_acc_pct": 99.98
+        "mean_char_acc_pct": 99.97
       },
       {
         "text_length": 2000,
@@ -1098,16 +1140,16 @@
         "true_cipher": "substitution",
         "statistical_pred": "vigenere",
         "statistical_correct": false,
-        "final_pred": "vigenere",
-        "final_correct": false,
+        "final_pred": "substitution",
+        "final_correct": true,
         "global_ioc": 0.05959,
         "best_periodic_ioc": 0.07614,
         "ioc_gain": 0.01655,
         "kasiski_repeats": 3,
         "caesar_best_score": 24.43,
-        "char_accuracy_pct": 8.0,
-        "linguistic_score": 64.63,
-        "elapsed_ms": 367.587,
+        "char_accuracy_pct": 30.0,
+        "linguistic_score": 67.02,
+        "elapsed_ms": 734.534,
         "reasoning": "IoC global élevé (0.0596 >= 0.058) : conservation statistique monoalphabétique. | Pic d'IoC périodique net à L=3 (0.0761, gain +0.0166). | Test de Kasiski positif (3 n-grammes répétés)."
       },
       {
@@ -1127,7 +1169,7 @@
         "caesar_best_score": 19.18,
         "char_accuracy_pct": 96.0,
         "linguistic_score": 75.94,
-        "elapsed_ms": 900.617,
+        "elapsed_ms": 382.733,
         "reasoning": "IoC global abaissé (0.0506 < 0.058) : profil polyalphabétique. | Pas de saut bas→haut caractéristique de Vigenère (IoC global=0.0506, L=3→0.0590)."
       }
     ]
@@ -1139,7 +1181,7 @@
       "language": "fr",
       "text_length": 50,
       "key_info": "MBJGHALZFYPRQCWOUTDKINEVSX",
-      "elapsed_ms": 222.102,
+      "elapsed_ms": 151.751,
       "char_accuracy_pct": 0.0,
       "word_accuracy_pct": 0.0,
       "edit_similarity_pct": 16.0,
@@ -1153,65 +1195,14 @@
     {
       "cipher_family": "vigenere",
       "attack_name": "vigenere_hybrid",
-      "language": "en",
-      "text_length": 50,
-      "key_info": "LCXVSAUI",
-      "elapsed_ms": 44.675,
-      "char_accuracy_pct": 2.0,
-      "word_accuracy_pct": 0.0,
-      "edit_similarity_pct": 20.0,
-      "linguistic_score": 57.67,
-      "exact_key_match": false,
-      "key_accuracy_pct": 0.0,
-      "success": false,
-      "sample_id": "en_ocean_exploration_50",
-      "key_length": 8
-    },
-    {
-      "cipher_family": "vigenere",
-      "attack_name": "vigenere_hybrid",
-      "language": "en",
-      "text_length": 50,
-      "key_info": "YCLWV",
-      "elapsed_ms": 75.64,
-      "char_accuracy_pct": 6.0,
-      "word_accuracy_pct": 0.0,
-      "edit_similarity_pct": 14.0,
-      "linguistic_score": 50.51,
-      "exact_key_match": false,
-      "key_accuracy_pct": 0.0,
-      "success": false,
-      "sample_id": "en_cryptography_history_50",
-      "key_length": 5
-    },
-    {
-      "cipher_family": "vigenere",
-      "attack_name": "vigenere_hybrid",
-      "language": "en",
-      "text_length": 50,
-      "key_info": "TWFDFGUN",
-      "elapsed_ms": 28.469,
-      "char_accuracy_pct": 6.0,
-      "word_accuracy_pct": 0.0,
-      "edit_similarity_pct": 16.0,
-      "linguistic_score": 52.34,
-      "exact_key_match": false,
-      "key_accuracy_pct": 0.0,
-      "success": false,
-      "sample_id": "en_cryptography_history_50",
-      "key_length": 8
-    },
-    {
-      "cipher_family": "vigenere",
-      "attack_name": "vigenere_hybrid",
       "language": "fr",
       "text_length": 50,
       "key_info": "CXKCRRJJ",
-      "elapsed_ms": 47.605,
-      "char_accuracy_pct": 8.0,
+      "elapsed_ms": 259.69,
+      "char_accuracy_pct": 2.0,
       "word_accuracy_pct": 0.0,
-      "edit_similarity_pct": 16.0,
-      "linguistic_score": 61.34,
+      "edit_similarity_pct": 14.0,
+      "linguistic_score": 65.35,
       "exact_key_match": false,
       "key_accuracy_pct": 0.0,
       "success": false,
@@ -1223,12 +1214,46 @@
       "attack_name": "vigenere_hybrid",
       "language": "en",
       "text_length": 50,
-      "key_info": "GNAREUUZIJXL",
-      "elapsed_ms": 34.802,
-      "char_accuracy_pct": 10.0,
+      "key_info": "YCLWV",
+      "elapsed_ms": 144.85,
+      "char_accuracy_pct": 4.0,
       "word_accuracy_pct": 0.0,
       "edit_similarity_pct": 14.0,
-      "linguistic_score": 52.25,
+      "linguistic_score": 47.85,
+      "exact_key_match": false,
+      "key_accuracy_pct": 0.0,
+      "success": false,
+      "sample_id": "en_cryptography_history_50",
+      "key_length": 5
+    },
+    {
+      "cipher_family": "vigenere",
+      "attack_name": "vigenere_hybrid",
+      "language": "en",
+      "text_length": 50,
+      "key_info": "LCXVSAUI",
+      "elapsed_ms": 146.878,
+      "char_accuracy_pct": 4.0,
+      "word_accuracy_pct": 0.0,
+      "edit_similarity_pct": 18.0,
+      "linguistic_score": 56.54,
+      "exact_key_match": false,
+      "key_accuracy_pct": 0.0,
+      "success": false,
+      "sample_id": "en_ocean_exploration_50",
+      "key_length": 8
+    },
+    {
+      "cipher_family": "vigenere",
+      "attack_name": "vigenere_hybrid",
+      "language": "en",
+      "text_length": 50,
+      "key_info": "GNAREUUZIJXL",
+      "elapsed_ms": 196.33,
+      "char_accuracy_pct": 8.0,
+      "word_accuracy_pct": 0.0,
+      "edit_similarity_pct": 18.0,
+      "linguistic_score": 47.45,
       "exact_key_match": false,
       "key_accuracy_pct": 0.0,
       "success": false,
@@ -1241,7 +1266,7 @@
       "language": "fr",
       "text_length": 50,
       "key_info": "MIGCXFSWZELBJAVOPNRTHDUYQK",
-      "elapsed_ms": 270.332,
+      "elapsed_ms": 176.557,
       "char_accuracy_pct": 32.0,
       "word_accuracy_pct": 11.11,
       "edit_similarity_pct": 34.0,
@@ -1258,7 +1283,7 @@
       "language": "en",
       "text_length": 50,
       "key_info": "ZDGJBTQMKWRSPVNHEXLACOFYUI",
-      "elapsed_ms": 227.509,
+      "elapsed_ms": 138.122,
       "char_accuracy_pct": 32.0,
       "word_accuracy_pct": 18.18,
       "edit_similarity_pct": 36.0,
@@ -1274,34 +1299,51 @@
       "attack_name": "vigenere_hybrid",
       "language": "fr",
       "text_length": 50,
-      "key_info": "OEUWWSJAWLLO",
-      "elapsed_ms": 43.389,
-      "char_accuracy_pct": 42.0,
-      "word_accuracy_pct": 0.0,
-      "edit_similarity_pct": 42.0,
-      "linguistic_score": 64.11,
+      "key_info": "BDH",
+      "elapsed_ms": 175.513,
+      "char_accuracy_pct": 52.0,
+      "word_accuracy_pct": 33.33,
+      "edit_similarity_pct": 52.0,
+      "linguistic_score": 81.09,
       "exact_key_match": false,
-      "key_accuracy_pct": 41.67,
+      "key_accuracy_pct": 0.0,
       "success": false,
-      "sample_id": "fr_crypto_histoire_50",
-      "key_length": 12
+      "sample_id": "fr_astronomie_voyage_50",
+      "key_length": 3
+    },
+    {
+      "cipher_family": "substitution",
+      "attack_name": "substitution_heuristic",
+      "language": "fr",
+      "text_length": 50,
+      "key_info": "HPMYRGAITCSOUJEKQWXLBVZFND",
+      "elapsed_ms": 130.445,
+      "char_accuracy_pct": 58.0,
+      "word_accuracy_pct": 33.33,
+      "edit_similarity_pct": 58.0,
+      "linguistic_score": 84.16,
+      "exact_key_match": false,
+      "key_accuracy_pct": 19.23,
+      "success": false,
+      "sample_id": "fr_astronomie_voyage_50",
+      "key_length": 26
     },
     {
       "cipher_family": "vigenere",
       "attack_name": "vigenere_hybrid",
       "language": "en",
       "text_length": 50,
-      "key_info": "WPU",
-      "elapsed_ms": 30.846,
-      "char_accuracy_pct": 54.0,
-      "word_accuracy_pct": 45.45,
-      "edit_similarity_pct": 54.0,
-      "linguistic_score": 80.69,
+      "key_info": "HDMHJTVSVSFJ",
+      "elapsed_ms": 156.425,
+      "char_accuracy_pct": 58.0,
+      "word_accuracy_pct": 9.09,
+      "edit_similarity_pct": 58.0,
+      "linguistic_score": 65.01,
       "exact_key_match": false,
-      "key_accuracy_pct": 0.0,
+      "key_accuracy_pct": 58.33,
       "success": false,
       "sample_id": "en_ocean_exploration_50",
-      "key_length": 3
+      "key_length": 12
     }
   ],
   "diagnostics_demo": {

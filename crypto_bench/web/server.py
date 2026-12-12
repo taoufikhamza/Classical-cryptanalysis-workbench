@@ -25,6 +25,7 @@ from crypto_bench.classifier import BlindCryptanalyzer
 from crypto_bench.challenge import (
     create_demo_challenge_file,
     load_challenge_items,
+    parse_challenge_text,
     solve_challenge_batch,
 )
 from crypto_bench.experiments import run_full_benchmark
@@ -272,6 +273,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                                 for c in kasiski.candidates[:6]
                             ],
                         },
+                        "alternative_results": blind.alternative_results,
                         "comparison": comparison,
                     }
                 )
@@ -281,13 +283,30 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
 
         if path == "/api/challenge/solve":
             try:
+                raw_text = body.get("raw_text")
+                split_mode = str(body.get("split_mode", "auto"))
                 items = body.get("challenges")
-                if not items:
+                if isinstance(raw_text, str) and raw_text.strip():
+                    items = parse_challenge_text(raw_text, split_mode=split_mode)
+                elif not items:
                     if not CHALLENGE_DEMO_PATH.exists():
                         create_demo_challenge_file(CHALLENGE_DEMO_PATH)
                     items = load_challenge_items(CHALLENGE_DEMO_PATH)
                 results = solve_challenge_batch(items)
-                self._send_json({"results": results})
+                summary = {
+                    "total": len(results),
+                    "fiable": sum(1 for r in results if r.get("quality_status") == "FIABLE"),
+                    "modere": sum(1 for r in results if r.get("quality_status") == "MODÉRÉ"),
+                    "incertain": sum(1 for r in results if r.get("quality_status") == "INCERTAIN"),
+                    "mean_score": round(
+                        sum(float(r.get("linguistic_score", 0.0)) for r in results) / max(len(results), 1),
+                        2,
+                    ),
+                    "total_elapsed_ms": round(
+                        sum(float(r.get("elapsed_ms", 0.0)) for r in results), 2
+                    ),
+                }
+                self._send_json({"results": results, "summary": summary})
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
             return

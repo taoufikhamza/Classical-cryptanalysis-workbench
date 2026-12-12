@@ -170,7 +170,12 @@ def run_full_benchmark(
         .to_dict(orient="records")
     )
 
-    # Extract concrete failure analysis examples
+    # Extract concrete failure analysis records (EF12)
+    all_attack_failures = df[~df["success"]].sort_values(by=["text_length", "char_accuracy_pct"])
+    all_clf_errors = clf_df[~clf_df["statistical_correct"] | ~clf_df["final_correct"]]
+    all_attack_failures.to_csv(out_path / "failures_analysis.csv", index=False)
+    all_clf_errors.to_csv(out_path / "classifier_errors.csv", index=False)
+
     stat_failures = clf_df[~clf_df["statistical_correct"]].head(8).to_dict(orient="records")
     attack_failures = (
         df[(~df["success"]) & (df["attack_name"].isin(["caesar_brute_force", "substitution_heuristic", "vigenere_hybrid"]))]
@@ -178,6 +183,27 @@ def run_full_benchmark(
         .head(10)
         .to_dict(orient="records")
     )
+
+    # Acceptance check against Cahier des Charges criteria (CA02-CA05, ENF03)
+    caesar_50 = float(df[(df["attack_name"] == "caesar_brute_force") & (df["text_length"] >= 50)]["success"].mean() * 100.0)
+    vig_500 = float(df[(df["attack_name"] == "vigenere_hybrid") & (df["text_length"] >= 500)]["success"].mean() * 100.0)
+    sub_500 = float(df[(df["attack_name"] == "substitution_heuristic") & (df["text_length"] >= 500)]["success"].mean() * 100.0)
+    clf_stat_100 = float(clf_df[clf_df["text_length"] >= 100]["statistical_correct"].mean() * 100.0)
+    clf_final_100 = float(clf_df[clf_df["text_length"] >= 100]["final_correct"].mean() * 100.0)
+    mean_t_caesar = float(df[df["attack_name"] == "caesar_brute_force"]["elapsed_ms"].mean())
+    mean_t_vig = float(df[df["attack_name"] == "vigenere_hybrid"]["elapsed_ms"].mean())
+    mean_t_sub = float(df[df["attack_name"] == "substitution_heuristic"]["elapsed_ms"].mean())
+
+    acceptance_check = {
+        "CA02_caesar_ge_95_from_50": {"value_pct": round(caesar_50, 2), "target_pct": 95.0, "passed": caesar_50 >= 95.0},
+        "CA03_vigenere_ge_90_from_500": {"value_pct": round(vig_500, 2), "target_pct": 90.0, "passed": vig_500 >= 90.0},
+        "CA04_substitution_ge_80_from_500": {"value_pct": round(sub_500, 2), "target_pct": 80.0, "passed": sub_500 >= 80.0},
+        "CA05_classifier_stat_ge_90_from_100": {"value_pct": round(clf_stat_100, 2), "target_pct": 90.0, "passed": clf_stat_100 >= 90.0},
+        "CA05_classifier_final_ge_90_from_100": {"value_pct": round(clf_final_100, 2), "target_pct": 90.0, "passed": clf_final_100 >= 90.0},
+        "ENF03_caesar_lt_50ms": {"value_ms": round(mean_t_caesar, 2), "target_ms": 50.0, "passed": mean_t_caesar < 50.0},
+        "ENF03_vigenere_lt_250ms": {"value_ms": round(mean_t_vig, 2), "target_ms": 250.0, "passed": mean_t_vig < 250.0},
+        "ENF03_substitution_lt_2000ms": {"value_ms": round(mean_t_sub, 2), "target_ms": 2000.0, "passed": mean_t_sub < 2000.0},
+    }
 
     # Illustrative diagnostic curves (periodic IoC on Vigenere L=7 vs Substitution + Annealing trace)
     sample_fr = next(d for d in dataset if d["language"] == "fr" and d["text_length"] == 500)
@@ -208,6 +234,7 @@ def run_full_benchmark(
             ),
         },
         "summary_by_attack": summary_by_attack,
+        "acceptance_check": acceptance_check,
         "by_length": by_length,
         "vigenere_by_key_len": vigenere_by_key_len,
         "classifier": {

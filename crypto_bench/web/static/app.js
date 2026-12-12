@@ -484,8 +484,12 @@ document.getElementById("btn-analyze").addEventListener("click", async () => {
     const warnBox = document.getElementById("short-text-warning");
     if (data.alpha_length < 50) {
       warnBox.classList.remove("hidden");
+      const altList = (data.alternative_results || [])
+        .map((a) => `${escHtml(a.cipher_family).toUpperCase()} (${escHtml(a.recovered_key)}: ${a.linguistic_score}/100)`)
+        .join(" · ");
       document.getElementById("short-text-warning-msg").innerHTML =
-        `<strong>Message très court (${data.alpha_length} lettres) :</strong> les méthodes purement statistiques (IoC, fréquences, Kasiski) deviennent pleinement fiables à partir de <strong>50 à 200 caractères</strong>.`;
+        `<strong>Message très court (${data.alpha_length} lettres) :</strong> les méthodes statistiques deviennent pleinement fiables à partir de <strong>50 à 200 caractères</strong>.` +
+        (altList ? `<br><span class="muted">Hypothèses alternatives évaluées : ${altList}</span>` : "");
     } else {
       warnBox.classList.add("hidden");
     }
@@ -846,21 +850,16 @@ document.getElementById("chal-file-input").addEventListener("change", (e) => {
   reader.readAsText(file, "utf-8");
 });
 
+function escHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 document.getElementById("btn-solve-chal").addEventListener("click", async () => {
   const raw = document.getElementById("chal-input").value.trim();
-  let challenges = null;
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      challenges = Array.isArray(parsed) ? parsed : parsed.challenges;
-    } catch {
-      challenges = raw
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((line, i) => ({ id: `CHAL-${String(i + 1).padStart(2, "0")}`, ciphertext: line, lang: "auto" }));
-    }
-  }
+  const splitMode = document.getElementById("chal-split-mode").value;
 
   const btn = document.getElementById("btn-solve-chal");
   btn.disabled = true;
@@ -870,7 +869,7 @@ document.getElementById("btn-solve-chal").addEventListener("click", async () => 
     const resp = await fetch("/api/challenge/solve", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ challenges })
+      body: JSON.stringify({ raw_text: raw || null, split_mode: splitMode })
     });
     const data = await resp.json();
     if (!resp.ok) {
@@ -878,27 +877,57 @@ document.getElementById("btn-solve-chal").addEventListener("click", async () => 
       return;
     }
 
-    lastChallengeResults = data.results;
+    lastChallengeResults = data.results || [];
     document.getElementById("chal-export-row").classList.remove("hidden");
+    const sum = data.summary || {};
+    document.getElementById("chal-summary-text").textContent =
+      `${sum.total || lastChallengeResults.length} cryptogrammes traités · ` +
+      `Fiables : ${sum.fiable ?? 0} · Modérés : ${sum.modere ?? 0} · Incertains : ${sum.incertain ?? 0} · ` +
+      `Score moyen : ${sum.mean_score ?? "—"}/100 (${sum.total_elapsed_ms ?? "—"} ms)`;
 
     const grid = document.getElementById("chal-results-grid");
     grid.innerHTML = "";
-    data.results.forEach((r) => {
+    lastChallengeResults.forEach((r) => {
+      const qClass = r.quality_status === "FIABLE" ? "badge" : (r.quality_status === "MODÉRÉ" ? "badge badge-warn" : "badge badge-err");
+      const modeTag = r.indexing_mode && r.indexing_mode !== "letters_only"
+        ? `<span class="chip">Mode: ${escHtml(r.indexing_mode)}</span>`
+        : "";
+      const altsHtml = (r.alternative_hypotheses || [])
+        .map((a) => `<li><strong>${escHtml(a.cipher_family).toUpperCase()}</strong> (${escHtml(a.attack_name)}) — score ${a.linguistic_score}/100, clé <code>${escHtml(a.recovered_key)}</code></li>`)
+        .join("");
+      const reasonHtml = (r.reasoning || []).map((line) => `<li>${escHtml(line)}</li>`).join("");
+
       const card = document.createElement("div");
       card.className = "chal-card";
       card.innerHTML = `
         <div class="card-header" style="margin-bottom:0.25rem;">
-          <h3>${r.id} — <span class="text-cobalt">${r.final_cipher.toUpperCase()}</span></h3>
-          <span class="badge">${r.elapsed_ms.toFixed(1)} ms</span>
+          <h3>${escHtml(r.id)} — <span class="text-cobalt">${escHtml(r.final_cipher).toUpperCase()}</span></h3>
+          <div class="preset-group">
+            <span class="${qClass}">${escHtml(r.quality_status)}</span>
+            <span class="badge">${Number(r.elapsed_ms).toFixed(1)} ms</span>
+          </div>
         </div>
         <div class="chal-badges">
-          <span class="chip">Langue: ${r.detected_language.toUpperCase()}</span>
+          <span class="chip">Langue: ${escHtml(r.detected_language).toUpperCase()}</span>
+          <span class="chip">${r.alpha_length} lettres · ${r.punctuation_total ?? 0} ponct.</span>
           <span class="chip">IoC: ${r.global_ioc}</span>
           <span class="chip">Score: ${r.linguistic_score}/100</span>
-          <span class="chip mono">Clé: ${r.recovered_key}</span>
+          <span class="chip mono">Clé: ${escHtml(r.recovered_key)}</span>
+          ${modeTag}
         </div>
-        <pre class="plaintext-box" style="max-height:165px;">${r.recovered_plaintext}</pre>
+        <pre class="plaintext-box" style="max-height:165px;">${escHtml(r.recovered_plaintext)}</pre>
+        <div class="controls-row" style="margin-top:0.35rem; justify-content:space-between;">
+          <button class="btn btn-sm chal-copy-btn" type="button">Copier</button>
+        </div>
+        <details class="chal-details">
+          <summary>Détails statistiques &amp; hypothèses alternatives</summary>
+          <ul>${reasonHtml}</ul>
+          ${altsHtml ? `<p style="margin-top:0.35rem;"><strong>Hypothèses comparées :</strong></p><ul>${altsHtml}</ul>` : ""}
+        </details>
       `;
+      card.querySelector(".chal-copy-btn").addEventListener("click", () => {
+        navigator.clipboard.writeText(r.recovered_plaintext || "");
+      });
       grid.appendChild(card);
     });
   } finally {
@@ -919,7 +948,7 @@ document.getElementById("btn-download-chal").addEventListener("click", () => {
 
 document.getElementById("btn-download-chal-csv").addEventListener("click", () => {
   if (!lastChallengeResults.length) return;
-  const cols = ["id", "detected_language", "final_cipher", "global_ioc", "recovered_key", "linguistic_score", "elapsed_ms", "recovered_plaintext"];
+  const cols = ["id", "detected_language", "final_cipher", "quality_status", "alpha_length", "punctuation_total", "indexing_mode", "global_ioc", "recovered_key", "linguistic_score", "elapsed_ms", "recovered_plaintext"];
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const lines = [cols.join(",")].concat(lastChallengeResults.map((r) => cols.map((c) => esc(r[c])).join(",")));
   const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });

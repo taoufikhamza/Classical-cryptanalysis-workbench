@@ -953,6 +953,34 @@ tbody tr:hover {
   font-size: 0.84rem;
 }
 
+.badge-warn {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid #fcd34d;
+}
+
+.badge-err {
+  background: var(--crimson-soft);
+  color: var(--crimson);
+  border: 1px solid #fecaca;
+}
+
+.chal-details {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.chal-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--cobalt);
+}
+
+.chal-details ul {
+  margin: 0.35rem 0 0 1.1rem;
+}
+
 @keyframes fadeSlideIn {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }

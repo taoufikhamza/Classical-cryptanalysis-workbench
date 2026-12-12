@@ -1,34 +1,39 @@
 {
-  "description": "Jeu de cryptogrammes inconnus de démonstration — Cryptanalyse classique",
+  "description": "Jeu de cryptogrammes inconnus de démonstration — Ponctuation variée, apostrophes, deux-points et flux continu",
   "challenges": [
     {
       "id": "CHAL-01",
-      "ciphertext": "Cr tipgkrercpjv ivgfjv jli c fsjvimrkzfe grkzvekv uvj wivhlvetvj, uvj ivgvkzkzfej vk uvj ivxlcrizkvj erklivccvj gifgivj r tyrhlv crexlv vtizkv. Dvdv le dvjjrxv tflik crzjjv vekivmfzi jr jkiltkliv cfijhlv c vjgrtv uvj tcvj ivjkv czdzkv r mzexk jzo uvtrcrxvj gfjjzscvj.",
+      "ciphertext": "Cr tipgkrercpjv ivgfjv jli kifzj gzczvij : c'fsjvimrkzfe grkzvekv uvj wivhlvetvj, c'rercpjv uvj ivgvkzkzfej vk c'vogcfzkrkzfe uvj ivxlcrizkvj erklivccvj uv cr crexlv. Dvdv le dvjjrxv sivw crzjjv vekivmfzi jr jkiltkliv cfijhlv c'vjgrtv uvj tcvj ivjkv czdzkv r mzexk-jzo uvtrcrxvj !",
       "lang": "auto"
     },
     {
       "id": "CHAL-02",
-      "ciphertext": "Flrk npw htzxgezpwu smkvzvasfik, np gzkqjjgxifv asdalphjlfwvtumg l pgprxwoaw vqyrw n tpdwdmgp o yfg diuwcmlg lfkqwyw elv ujlumg wilvci unlmjg asmxlml rciffci hnfwagfvk hzvegd hahqijgyxwu didqy ws rzwavtsf flrk nl tztlww. Rzyjvlrl, fpw iwp pw vpblg oihcdww sfidsfik eprlctrwu oi ucceuvpvwu, wik opxzqoik fp Osutwck px vg Qvagoqsp ciltzyngyx jcamvgxifv we hgcmgfp gsesiw ge vwffmkgyx dg avgdwieg l yfg dijkp hw fpgsnlkwu ppwoprlctvwu.",
+      "ciphertext": "Flrk n'smkvzmjg oik rcslqnsdgd, pw esmxhciegyx hqwcsnalsdpxasfi s nzryvpqhu osfpp p'anwykkzr v'wyi kgnyjkei sddsdwp : yfg xieg wilvci unlmjg asmxlml rciffci hnfwagfvk hzvegd hahqijgyxwu didqy ws rzwavtsf. Rzyjvlrl, fpw iwp pw vpblg oihcdww sfidsfik eprlctrwu oi ucceuvpvwu, wik opxzqoik fp Osutwck px vg Qvagoqsp ciltzyngyx dc aijkzhw elgzgp il tpwgngifv wi egdwsip ggnzrfg aej ezpgpyi.",
       "lang": "auto"
     },
     {
       "id": "CHAL-03",
-      "ciphertext": "Bjmnlst bc rhityqhjf ckkbhlstt c b cbkacrtq mtnqt yjfnqcfqt qjsq cs bjfg ps dtnncgt, b hfphyt pt yjhfyhptfyt ptdtsmt hptfqhlst c ytbsh pt bc bcfgst p jmhghft. Sft cqqclst kcm nhdkbt ybcnntdtfq omtlstfqhtb tyajst njsutfq nsm btn btqqmtn hfqtmdtphchmtn, dchn bt mtyshq nhdsbt gshpt kcm sf djptbt pt lscpmhgmcddtn kcmuhtfq c mtyjfnqmshmt hfqtgmcbtdtfq bc qcrbt pt nsrnqhqsqhjf tf lstblstn omcyqhjfn pt ntyjfpt.",
+      "ciphertext": "Bjmnlst bc rhityqhjf ckkbhlstt c b'cbkacrtq mtnqt yjfnqcfqt qjsq cs bjfg ps dtnncgt, b'hfphyt pt yjhfyhptfyt ptdtsmt hptfqhlst c ytbsh ps omcfychn fcqsmtb ; tf mtucfyat, sft nhdkbt cqqclst kcm mcfg omtlstfqhtb tyajst njsutfq nsm btn btqqmtn djxtfftn. Gmcyt csw lscpmhgmcddtn tq c bc gtnqhjf ptn tbhnhjfn (b', p', ls'), bt mtyshq nhdsbt mtyjfnqmshq bc qcrbt twcyqt tf djhfn p'sft ntyjfpt !",
       "lang": "auto"
     },
     {
       "id": "CHAL-04",
-      "ciphertext": "Arhiiutxasp mvknvaxa lvtbik sp lzohvgyu grbaieevctie jgypxrbbsfw cm nmep sw euimyyd ipazvxijmpa. Npxrwzgl r zxtwevceo diqaqlu bkefwhiiul ggruytcmmni dffkdw gj rfrqgxwbv, nym hzwvcfc qghwb qz twbrumfyekx jspnm kwpejh vbv ztrvso vraxparg, qyqei usnodvl wheeyu jr xzi vllm iijmqx imvsnit nym vlsvcwkmkmkxkw uqlxjmdokqhr gj qluqgejc Ghxtbwz ttijm.",
+      "ciphertext": "Arhiiutxasp mvknvaxa lvtbik sp nnw imdpclj: zbkgvqoj utxzioukqved jqoeltxaspm rvw gsvgzlt xrympyvzbry. Ajyemoij e tygmtxari evgpsjh vlrvljgvom twgwwgwnzdx fdseej wy tdekhkmqx, llg immkedp khumq sx gqcekbhwrey wiepk xqqrzw xzi tuelhq teuycqgi; eichnpbpw, gqflugw ktcwvl uc llg nicx twvkiu xkikitpv wkharclp Mgkdmub jbtxawvcta.",
       "lang": "auto"
     },
     {
       "id": "CHAL-05",
-      "ciphertext": "Ilchqj ehjnribqfkja mqbihwlqfs hvbgubth hvhqy bgalqktri ujchq kchjtknbg nljcktkljs, ihbsuqkja hxhnutklj gbthjny, fhy qhnlvhqy qbth, nrbqbnthq bnnuqbny, bjc shjsktkvkty tl ihssbah ghjatr sl trbt stqhjatrs bjc mbkguqh ilchs ehnlih nlioghthgy tqbjsobqhjt.",
+      "ciphertext": "Ilchqj ehjnribqfkja mqbihwlqfs hvbgubth hvhqy bgalqktri ujchq kchjtknbg nljcktkljs: hxhnutklj gbthjny, fhy qhnlvhqy qbth, nrbqbnthq bnnuqbny, bjc shjsktkvkty tl ihssbah ghjatr. Ksj't kt hsshjtkbg tl vhqkmy eltr jlqibg oqlsh bjc rhbvkgy oujntubthc kjouts (nliibs, nlgljs, bolstqlorhs, bjc pulths)?",
       "lang": "auto"
     },
     {
       "id": "CHAL-06",
       "ciphertext": "LNMNAWRNALAHYCXPAJVVNWNLXWCRNWCJDLDWNBYJLNWRYXWLCDJCRXWJORWMNENARORNAZDNUNBRWMRLJCNDABBCJCRBCRZDNBNCUNBVXMNUNBMNWPAJVVNBOXWLCRXWWNWCVNVNBJWBMNLXDYJPNUNGRLJUYANJUJKUN",
+      "lang": "auto"
+    },
+    {
+      "id": "CHAL-07",
+      "ciphertext": "Fenbsecls : ilhp ny xpjqnpgb xypxlab, f'nyxfhp aj fx nfb lpxsny ffmpn mrw fbx ypulwbx, ijd sncarqpm je ijd ajfr-uzckyd ! Fhb lnqfbob nfxxdcnzp mfc ijenojd pjffbx yzmzobwlcq, gxnd ij glip cqfr hzgmqpn wpnotfpb wu hwy jiuzyp.",
       "lang": "auto"
     }
   ]

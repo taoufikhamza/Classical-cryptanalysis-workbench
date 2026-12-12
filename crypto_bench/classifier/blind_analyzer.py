@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from crypto_bench.attacks.base import AttackResult
-from crypto_bench.attacks.caesar_attack import CaesarBruteForceAttack
+from crypto_bench.attacks.caesar_attack import CaesarBruteForceAttack, try_caesar_ascii_attack
 from crypto_bench.attacks.substitution_attack import SubstitutionHeuristicAttack
 from crypto_bench.attacks.vigenere_attack import VigenereHybridAttack
 from crypto_bench.stats.indicators import (
@@ -64,8 +64,8 @@ class BlindCryptanalyzer:
         alpha = normalize_alpha(ciphertext)
         n = len(alpha)
         global_ioc = index_of_coincidence(alpha)
-        # Ensure at least ~10 chars per column to avoid small-sample IoC spikes
-        max_period_check = min(14, max(2, n // 10))
+        # Ensure at least ~8 chars per column while covering Vigenere keys up to L=16
+        max_period_check = min(16, max(2, n // 8))
         p_ioc = periodic_ioc(alpha, max_key_length=max_period_check)
         kasiski = kasiski_examination(alpha, max_key_length=16)
 
@@ -248,6 +248,28 @@ class BlindCryptanalyzer:
                     if alt_res.linguistic_score > chosen_result.linguistic_score + 6.0:
                         chosen_cipher = fam
                         chosen_result = alt_res
+
+            # Check printable-ASCII Caesar when ciphertext contains shifted symbols or missing spaces
+            sym_count = sum(1 for ch in ciphertext if ch in "%&$#@*+/<=>^_`{|}~\\")
+            has_ascii_anomaly = sym_count >= 3 or (
+                len(ciphertext) >= 20 and ciphertext.count(" ") == 0 and sym_count >= 1
+            )
+            if chosen_result.linguistic_score < 62.0 or has_ascii_anomaly:
+                ascii_res = try_caesar_ascii_attack(ciphertext, lang=candidate_lang)
+                if ascii_res is not None and (
+                    ascii_res.linguistic_score > chosen_result.linguistic_score + 6.0
+                    or (has_ascii_anomaly and ascii_res.linguistic_score >= 68.0)
+                ):
+                    chosen_cipher = "caesar"
+                    chosen_result = ascii_res
+                    alternatives.append(
+                        {
+                            "cipher_family": "caesar",
+                            "attack_name": ascii_res.attack_name,
+                            "linguistic_score": ascii_res.linguistic_score,
+                            "recovered_key": ascii_res.recovered_key,
+                        }
+                    )
 
             candidate_bundle = BlindAnalysisResult(
                 detected_language=candidate_lang,

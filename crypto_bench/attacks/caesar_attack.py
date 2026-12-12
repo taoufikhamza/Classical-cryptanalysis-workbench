@@ -30,9 +30,20 @@ class CaesarBruteForceAttack(CryptanalysisAttack):
     def run(self, ciphertext: str, lang: str = "fr", **kwargs: Any) -> AttackResult:
         t0 = time.perf_counter()
         preserve_layout = kwargs.get("preserve_layout", True)
-        candidates: list[dict[str, Any]] = []
+        sample_ct = ciphertext[: min(len(ciphertext), 500)]
+        scored: list[tuple[float, float, int]] = []
 
         for shift in range(ALPHABET_SIZE):
+            sample_text = self._cipher.decrypt(
+                sample_ct, shift, preserve_layout=preserve_layout
+            )
+            l_score = linguistic_score(sample_text, lang)
+            chi2 = chi_squared_statistic(sample_text, lang)
+            scored.append((l_score, -chi2, shift))
+
+        scored.sort(reverse=True)
+        candidates: list[dict[str, Any]] = []
+        for _, _, shift in scored[:5]:
             candidate_text = self._cipher.decrypt(
                 ciphertext, shift, preserve_layout=preserve_layout
             )
@@ -124,3 +135,55 @@ class CaesarFrequencyAttack(CryptanalysisAttack):
                 "mapped_to": ALPHABET[target_idx],
             },
         )
+
+
+def try_caesar_ascii_attack(ciphertext: str, lang: str = "fr") -> AttackResult | None:
+    """Detect and break printable-ASCII Caesar shifts (ASCII 32..126) when punctuation/spaces are shifted."""
+    t0 = time.perf_counter()
+    printable = [ch for ch in ciphertext if 32 <= ord(ch) <= 126]
+    if len(printable) < 20:
+        return None
+
+    best_score = -1.0
+    best_shift = 0
+    best_text = ""
+
+    for shift in range(1, 95):
+        cand = "".join(
+            chr((ord(ch) - 32 - shift) % 95 + 32) if 32 <= ord(ch) <= 126 else ch
+            for ch in ciphertext
+        )
+        # Natural prose has ~10%..28% spaces and mostly letters + standard punctuation
+        space_ratio = cand.count(" ") / len(cand)
+        if not (0.06 <= space_ratio <= 0.30):
+            continue
+        alpha_ratio = sum(1 for c in cand if ("A" <= c <= "Z") or ("a" <= c <= "z")) / len(cand)
+        if alpha_ratio < 0.55:
+            continue
+        sc = linguistic_score(cand, lang)
+        if sc > best_score:
+            best_score = sc
+            best_shift = shift
+            best_text = cand
+
+    if best_score < 64.0:
+        return None
+
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    return AttackResult(
+        attack_name="caesar_ascii_95",
+        cipher_family="caesar",
+        language=lang,
+        recovered_key=f"ASCII+{best_shift}",
+        recovered_plaintext=best_text,
+        linguistic_score=best_score,
+        elapsed_ms=elapsed_ms,
+        candidates=[
+            {
+                "key": f"ASCII+{best_shift}",
+                "plaintext": best_text,
+                "linguistic_score": best_score,
+            }
+        ],
+        diagnostics={"alphabet": "ASCII_32_126", "ascii_shift": best_shift},
+    )

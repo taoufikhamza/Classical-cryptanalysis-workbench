@@ -9,6 +9,7 @@ from typing import Any
 
 from crypto_bench.ciphers.substitution import SubstitutionCipher
 from crypto_bench.stats.indicators import (
+    elision_validity_score,
     letter_counts,
     linguistic_score,
     ngram_log_likelihood,
@@ -104,8 +105,8 @@ class SubstitutionHeuristicAttack(CryptanalysisAttack):
 
     def __init__(
         self,
-        restarts: int = 7,
-        iterations: int = 2800,
+        restarts: int = 6,
+        iterations: int = 2400,
         seed: int = 42,
     ) -> None:
         self.restarts = restarts
@@ -250,10 +251,13 @@ class SubstitutionHeuristicAttack(CryptanalysisAttack):
         # Rare-letter lexical polish when spaces are present (resolves low-frequency swaps like J/X or X/Y)
         low_freq_letters = [i for i in present_letters if counts[i] <= 6]
         if len(low_freq_letters) >= 2 and " " in ciphertext:
+            polish_ct = ciphertext[: min(len(ciphertext), 1100)]
             cur_key = _inv_map_to_key(global_best_map)
-            cur_plain = self._cipher.decrypt(ciphertext, cur_key, preserve_layout=preserve_layout)
-            best_polish = ngram_log_likelihood(cur_plain, lang) + 2.0 * (
-                word_hit_rate(cur_plain, lang) or 0.0
+            cur_plain = self._cipher.decrypt(polish_ct, cur_key, preserve_layout=preserve_layout)
+            best_polish = (
+                ngram_log_likelihood(cur_plain, lang)
+                + 2.0 * (word_hit_rate(cur_plain, lang) or 0.0)
+                + 1.5 * (elision_validity_score(cur_plain, lang) or 0.0)
             )
             for i_idx in range(len(low_freq_letters)):
                 a = low_freq_letters[i_idx]
@@ -261,9 +265,11 @@ class SubstitutionHeuristicAttack(CryptanalysisAttack):
                     b = low_freq_letters[j_idx]
                     global_best_map[a], global_best_map[b] = global_best_map[b], global_best_map[a]
                     trial_key = _inv_map_to_key(global_best_map)
-                    trial_plain = self._cipher.decrypt(ciphertext, trial_key, preserve_layout=preserve_layout)
-                    trial_polish = ngram_log_likelihood(trial_plain, lang) + 2.0 * (
-                        word_hit_rate(trial_plain, lang) or 0.0
+                    trial_plain = self._cipher.decrypt(polish_ct, trial_key, preserve_layout=preserve_layout)
+                    trial_polish = (
+                        ngram_log_likelihood(trial_plain, lang)
+                        + 2.0 * (word_hit_rate(trial_plain, lang) or 0.0)
+                        + 1.5 * (elision_validity_score(trial_plain, lang) or 0.0)
                     )
                     if trial_polish > best_polish + 1e-4:
                         best_polish = trial_polish

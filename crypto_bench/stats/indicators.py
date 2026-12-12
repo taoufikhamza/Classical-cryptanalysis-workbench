@@ -218,6 +218,27 @@ def score_indices_quadgram(indices: list[int], lang: str = "fr") -> float:
     return total
 
 
+_FR_ELISION_PREFIXES = frozenset(
+    {"L", "D", "C", "S", "N", "J", "M", "T", "QU", "JUSQU", "LORSQU", "PUISQU", "QUELQU"}
+)
+_EN_ELISION_SUFFIXES = frozenset({"S", "T", "D", "M", "RE", "VE", "LL"})
+
+
+def elision_validity_score(text: str, lang: str = "fr") -> float | None:
+    """Evaluate validity of apostrophe elisions/contractions when apostrophes are present."""
+    cleaned = strip_accents(text).upper()
+    pairs = re.findall(r"\b([A-Z]+)'([A-Z]+)\b", cleaned)
+    if not pairs:
+        return None
+    if lang == "fr":
+        valid = sum(1 for left, _ in pairs if left in _FR_ELISION_PREFIXES)
+    else:
+        valid = sum(
+            1 for left, right in pairs if right in _EN_ELISION_SUFFIXES or left == "O"
+        )
+    return valid / len(pairs)
+
+
 def word_hit_rate(text: str, lang: str = "fr") -> float | None:
     """Return fraction of recognized common words if whitespace tokens exist, else None."""
     cleaned = strip_accents(text).upper()
@@ -256,12 +277,16 @@ def linguistic_score(text: str, lang: str = "fr") -> float:
 
     base = 0.58 * ll_norm + 0.24 * cos_sim + 0.18 * chi2_score
     word_rate = word_hit_rate(text, lang)
+    elision_rate = elision_validity_score(text, lang)
     if word_rate is not None:
         # Typical prose hits ~35%-55% of tokens in top function-word lexicon
         word_norm = min(1.0, word_rate / 0.35)
         score = 0.78 * base + 0.22 * word_norm
     else:
         score = base
+    if elision_rate is not None:
+        # Reward valid French/English apostrophe structure, penalize impossible elisions
+        score = 0.90 * score + 0.10 * elision_rate
 
     return round(max(0.0, min(100.0, score * 100.0)), 2)
 

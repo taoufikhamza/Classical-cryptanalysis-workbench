@@ -49,13 +49,15 @@ def _solve_columns_for_length(
             chi2 = chi_squared_statistic(shifted, lang)
             scored_shifts.append((chi2, shift))
         scored_shifts.sort(key=lambda item: item[0])
-        col_top_shifts.append([s for _, s in scored_shifts[:3]])
+        # When columns are short (< 35 chars), Chi2 ranking has higher variance so inspect more shifts
+        top_k = ALPHABET_SIZE if (len(alpha) / key_len) < 35 else 6
+        col_top_shifts.append([s for _, s in scored_shifts[:top_k]])
         chosen_shifts.append(scored_shifts[0][1])
 
     if refine_with_quadgrams and len(alpha) >= 16 and key_len >= 2:
         cipher = VigenereCipher()
-        # Coordinate descent over top-3 shifts per column on global n-gram log-likelihood
-        sample = alpha[: min(len(alpha), 600)]
+        # Coordinate descent over top candidate shifts per column on global n-gram log-likelihood
+        sample = alpha[: min(len(alpha), 500)]
         cur_key = "".join(ALPHABET[s] for s in chosen_shifts)
         best_ll = ngram_log_likelihood(cipher.decrypt(sample, cur_key, preserve_layout=False), lang)
 
@@ -251,6 +253,93 @@ class VigenereIoCAttack(CryptanalysisAttack):
         )
 
 
+def _decrypt_vigenere_full_stream(ciphertext: str, key: str) -> str:
+    """Decrypt Vigenere where key index advances on every character (including spaces & punctuation)."""
+    shifts = [ord(ch) - ord("A") for ch in key]
+    klen = len(shifts)
+    out: list[str] = []
+    for idx, ch in enumerate(ciphertext):
+        shift = shifts[idx % klen]
+        if "A" <= ch <= "Z":
+            out.append(chr((ord(ch) - 65 - shift) % ALPHABET_SIZE + 65))
+        elif "a" <= ch <= "z":
+            out.append(chr((ord(ch) - 97 - shift) % ALPHABET_SIZE + 97))
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def _solve_stream_indexed_vigenere(
+    ciphertext: str, lang: str, max_key_len: int
+) -> dict[str, Any] | None:
+    """Recover Vigenere key when encryption incremented key index across non-alpha chars too."""
+    if len(ciphertext) < 20 or len(ciphertext) == len(normalize_alpha(ciphertext)):
+        return None
+    upper_ct = ciphertext.upper()
+    upper_len = min(max_key_len, max(2, len(upper_ct) // 4))
+    best_cand: dict[str, Any] | None = None
+    base = ord("A")
+
+    # Rank periods using column IoC over raw character positions
+    period_scores: list[tuple[float, int]] = []
+    for period in range(2, upper_len + 1):
+        col_iocs = []
+        for offset in range(period):
+            col = "".join(ch for ch in upper_ct[offset::period] if "A" <= ch <= "Z")
+            if len(col) >= 3:
+                col_iocs.append(index_of_coincidence(col))
+        if col_iocs:
+            period_scores.append((sum(col_iocs) / len(col_iocs) - 0.001 * period, period))
+    period_scores.sort(reverse=True)
+
+    for _, period in period_scores[:4]:
+        chosen_shifts: list[int] = []
+        col_top_shifts: list[list[int]] = []
+        for offset in range(period):
+            col = "".join(ch for ch in upper_ct[offset::period] if "A" <= ch <= "Z")
+            if not col:
+                chosen_shifts.append(0)
+                col_top_shifts.append([0])
+                continue
+            scored = []
+            for shift in range(ALPHABET_SIZE):
+                shifted = "".join(
+                    chr((ord(ch) - base - shift) % ALPHABET_SIZE + base) for ch in col
+                )
+                scored.append((chi_squared_statistic(shifted, lang), shift))
+            scored.sort(key=lambda item: item[0])
+            col_top_shifts.append([s for _, s in scored[:3]])
+            chosen_shifts.append(scored[0][1])
+
+        # Coordinate refinement on decrypted sample
+        sample_ct = ciphertext[: min(len(ciphertext), 500)]
+        cur_key = "".join(ALPHABET[s] for s in chosen_shifts)
+        best_ll = ngram_log_likelihood(_decrypt_vigenere_full_stream(sample_ct, cur_key), lang)
+        for col_idx in range(period):
+            for cand_shift in col_top_shifts[col_idx]:
+                if cand_shift == chosen_shifts[col_idx]:
+                    continue
+                trial = list(chosen_shifts)
+                trial[col_idx] = cand_shift
+                trial_key = "".join(ALPHABET[s] for s in trial)
+                ll = ngram_log_likelihood(_decrypt_vigenere_full_stream(sample_ct, trial_key), lang)
+                if ll > best_ll + 1e-4:
+                    best_ll = ll
+                    chosen_shifts[col_idx] = cand_shift
+
+        final_key = "".join(ALPHABET[s] for s in chosen_shifts)
+        plain = _decrypt_vigenere_full_stream(ciphertext, final_key)
+        l_score = linguistic_score(plain, lang)
+        if best_cand is None or l_score > best_cand["linguistic_score"]:
+            best_cand = {
+                "key": final_key,
+                "key_length": period,
+                "plaintext": plain,
+                "linguistic_score": l_score,
+            }
+    return best_cand
+
+
 class VigenereHybridAttack(CryptanalysisAttack):
     """Combined Kasiski + Periodic IoC + Column Chi2 + Global N-gram coordinate refinement."""
 
@@ -312,11 +401,26 @@ class VigenereHybridAttack(CryptanalysisAttack):
                     break
 
         best = candidates[0]
+        indexing_mode = "letters_only"
+        # Fallback: if text has spaces/punctuation and standard Vigenere scored weakly, check full-stream indexing
+        if best["linguistic_score"] < 65.0 and len(alpha) < len(ciphertext):
+            stream_cand = _solve_stream_indexed_vigenere(ciphertext, lang, max_key_len)
+            if (
+                stream_cand is not None
+                and stream_cand["linguistic_score"] >= 65.0
+                and stream_cand["linguistic_score"] > best["linguistic_score"] + 10.0
+            ):
+                best = stream_cand
+                indexing_mode = "full_stream_with_punctuation"
+
         best_key = best["key"]
         base = ord("A")
         columns_diag: list[dict[str, Any]] = []
         for offset, k_ch in enumerate(best_key):
-            col = alpha[offset :: len(best_key)]
+            if indexing_mode == "full_stream_with_punctuation":
+                col = "".join(ch for ch in ciphertext.upper()[offset :: len(best_key)] if "A" <= ch <= "Z")
+            else:
+                col = alpha[offset :: len(best_key)]
             shift = ord(k_ch) - base
             shifted_col = "".join(
                 chr((ord(ch) - base - shift) % ALPHABET_SIZE + base) for ch in col
@@ -327,8 +431,8 @@ class VigenereHybridAttack(CryptanalysisAttack):
                     "key_letter": k_ch,
                     "shift": shift,
                     "length": len(col),
-                    "column_ioc": round(index_of_coincidence(col), 4),
-                    "decrypted_chi2": round(chi_squared_statistic(shifted_col, lang), 2),
+                    "column_ioc": round(index_of_coincidence(col), 4) if len(col) >= 2 else 0.0,
+                    "decrypted_chi2": round(chi_squared_statistic(shifted_col, lang), 2) if col else 0.0,
                 }
             )
 
@@ -344,6 +448,7 @@ class VigenereHybridAttack(CryptanalysisAttack):
             elapsed_ms=elapsed_ms,
             candidates=candidates[:5],
             diagnostics={
+                "indexing_mode": indexing_mode,
                 "periodic_ioc": {str(k): round(v, 5) for k, v in ioc_curve.items()},
                 "kasiski_top_lengths": [
                     {"length": c.key_length, "score": c.score}
