@@ -53,7 +53,10 @@ FR_COMMON_WORDS: frozenset[str] = frozenset({
     "SCIENCE", "METHODE", "PRINCIPE", "VALEUR", "NOMBRE", "FORME", "ORDRE",
     "BONJOUR", "BONSOIR", "SALUT", "MERCI", "EXEMPLE", "PROJET", "COURS", "SECRET",
     "SECRETE", "CHIFFRE", "CODE", "TEST", "DEMONSTRATION", "ALGORITHME", "PLATEFORME",
-    "BIJECTION", "EXACTEMENT", "EXPLOITABLE", "EXPERIENCE", "LONGUEUR", "MONDE",
+    "BIJECTION", "EXACTEMENT", "EXPLOITABLE", "EXPERIENCE", "LONGUEUR",
+    "SUIS", "ES", "SOMMES", "ETES", "AI", "AS", "ONT", "MON", "MA", "MES",
+    "TON", "TA", "TES", "NOS", "VOS", "LEUR", "LEURS", "OUI", "NON", "ICI",
+    "CAR", "NI", "OR", "QUAND", "COMMENT", "POURQUOI", "VOICI", "VOILA", "CECI",
 })
 
 EN_COMMON_WORDS: frozenset[str] = frozenset({
@@ -67,6 +70,7 @@ EN_COMMON_WORDS: frozenset[str] = frozenset({
     "COME", "ITS", "OVER", "THINK", "ALSO", "BACK", "AFTER", "USE", "TWO",
     "HOW", "OUR", "WORK", "FIRST", "WELL", "WAY", "EVEN", "NEW", "WANT",
     "BECAUSE", "ANY", "THESE", "GIVE", "MOST", "ARE", "WAS", "WERE", "IS", "HAS",
+    "AM", "YES", "HERE", "WHERE", "WHY", "HELLO", "THANKS", "PLEASE",
     "SECURITY", "CIPHER", "KEY", "MESSAGE", "TEXT", "ANALYSIS", "DATA", "SYSTEM",
     "HELLO", "WORLD", "SECRET", "PROJECT", "EXAMPLE", "TEST", "ALGORITHM", "DEMO",
 })

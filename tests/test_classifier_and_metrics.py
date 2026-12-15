@@ -55,6 +55,25 @@ class TestClassifierAndMetrics(unittest.TestCase):
         self.assertEqual(res.attack_result.recovered_key, 3)
         self.assertEqual(res.attack_result.recovered_plaintext, "bonjour")
 
+    def test_short_vigenere_with_punctuation_and_nospace_multiple_guard(self) -> None:
+        batch = solve_challenge_batch(
+            [{"id": "SHORT-VIG", "ciphertext": "Dzrlzyt, ui ufmu pr GXWK", "lang": "auto"}]
+        )
+        self.assertEqual(batch[0]["final_cipher"], "vigenere")
+        self.assertEqual(batch[0]["detected_language"], "fr")
+        self.assertEqual(batch[0]["recovered_key"], "CLE")
+        self.assertEqual(batch[0]["recovered_plaintext"], "Bonjour, je suis en EMSI")
+        self.assertEqual(batch[0]["quality_status"], "MODÉRÉ")
+
+        ct_nospace = VigenereCipher().encrypt(
+            "La methode de Kasiski combinee a l indice de coincidence retrouve rapidement la longueur de cle utilisee.",
+            "CRYPTO",
+            preserve_layout=False,
+        )
+        res_nospace = BlindCryptanalyzer().analyze_blind(ct_nospace, lang="auto")
+        self.assertEqual(res_nospace.final_cipher, "vigenere")
+        self.assertEqual(res_nospace.attack_result.recovered_key, "CRYPTO")
+
     def test_challenge_demo_batch_with_punctuation(self) -> None:
         demo_path = create_demo_challenge_file("data/challenge_demo.json")
         items = load_challenge_items(demo_path)

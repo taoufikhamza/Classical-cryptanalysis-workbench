@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import time
 from typing import Any
 
@@ -13,6 +14,7 @@ from crypto_bench.stats.indicators import (
     linguistic_score,
     ngram_log_likelihood,
     periodic_ioc,
+    score_indices_quadgram,
 )
 from crypto_bench.stats.language_models import get_language_profile
 from crypto_bench.utils.text import ALPHABET, ALPHABET_SIZE, normalize_alpha
@@ -20,11 +22,50 @@ from crypto_bench.utils.text import ALPHABET, ALPHABET_SIZE, normalize_alpha
 from .base import AttackResult, CryptanalysisAttack
 
 
+def _refine_short_key_grid(
+    cipher: VigenereCipher,
+    sample_alpha: str,
+    col_top_shifts: list[list[int]],
+    key_len: int,
+    lang: str,
+    layout_sample: str | None = None,
+) -> list[int] | None:
+    """Exhaustively explore compact Cartesian combinations of top Chi2 column shifts on short texts."""
+    top_per_col = {2: 12, 3: 7, 4: 4}.get(key_len, 0)
+    if top_per_col == 0:
+        return None
+    pools = [shifts[:top_per_col] for shifts in col_top_shifts]
+    alpha_idx = [ord(ch) - 65 for ch in sample_alpha]
+    n = len(alpha_idx)
+
+    scored_quad: list[tuple[float, tuple[int, ...]]] = []
+    for combo in itertools.product(*pools):
+        dec_idx = [(alpha_idx[i] - combo[i % key_len]) % ALPHABET_SIZE for i in range(n)]
+        scored_quad.append((score_indices_quadgram(dec_idx, lang), combo))
+    scored_quad.sort(key=lambda item: item[0], reverse=True)
+
+    if layout_sample and " " in layout_sample:
+        rerank_limit = 120 if len(sample_alpha) <= 50 else 28
+        best_score = -1.0
+        best_combo = scored_quad[0][1]
+        for _, combo in scored_quad[:rerank_limit]:
+            trial_key = "".join(ALPHABET[s] for s in combo)
+            plain = cipher.decrypt(layout_sample, trial_key, preserve_layout=True)
+            sc = linguistic_score(plain, lang)
+            if sc > best_score:
+                best_score = sc
+                best_combo = combo
+        return list(best_combo)
+
+    return list(scored_quad[0][1])
+
+
 def _solve_columns_for_length(
     alpha: str,
     key_len: int,
     lang: str,
     refine_with_quadgrams: bool = True,
+    layout_sample: str | None = None,
 ) -> str:
     """Recover Vigenere key of length key_len using column-wise Chi2 + optional joint refinement."""
     if key_len <= 0:
@@ -54,12 +95,25 @@ def _solve_columns_for_length(
         col_top_shifts.append([s for _, s in scored_shifts[:top_k]])
         chosen_shifts.append(scored_shifts[0][1])
 
-    if refine_with_quadgrams and len(alpha) >= 16 and key_len >= 2:
+    if refine_with_quadgrams and len(alpha) >= 12 and key_len >= 2:
         cipher = VigenereCipher()
-        # Coordinate descent over top candidate shifts per column on global n-gram log-likelihood
         sample = alpha[: min(len(alpha), 500)]
+        if len(alpha) <= 90 and key_len <= 4:
+            grid_best = _refine_short_key_grid(
+                cipher, sample, col_top_shifts, key_len, lang, layout_sample=layout_sample
+            )
+            if grid_best is not None:
+                chosen_shifts = grid_best
+
+        # Coordinate descent over top candidate shifts per column on global n-gram log-likelihood
         cur_key = "".join(ALPHABET[s] for s in chosen_shifts)
         best_ll = ngram_log_likelihood(cipher.decrypt(sample, cur_key, preserve_layout=False), lang)
+        use_layout_score = bool(layout_sample and " " in layout_sample and len(alpha) <= 90)
+        best_layout_sc = (
+            linguistic_score(cipher.decrypt(layout_sample, cur_key, preserve_layout=True), lang)
+            if use_layout_score and layout_sample
+            else -1.0
+        )
 
         for _pass in range(2):
             changed = False
@@ -71,12 +125,21 @@ def _solve_columns_for_length(
                     trial = list(chosen_shifts)
                     trial[col_idx] = cand_shift
                     trial_key = "".join(ALPHABET[s] for s in trial)
-                    dec = cipher.decrypt(sample, trial_key, preserve_layout=False)
-                    ll = ngram_log_likelihood(dec, lang)
-                    if ll > best_ll + 1e-4:
-                        best_ll = ll
-                        best_col_shift = cand_shift
-                        changed = True
+                    if use_layout_score and layout_sample:
+                        sc = linguistic_score(
+                            cipher.decrypt(layout_sample, trial_key, preserve_layout=True), lang
+                        )
+                        if sc > best_layout_sc + 0.05:
+                            best_layout_sc = sc
+                            best_col_shift = cand_shift
+                            changed = True
+                    else:
+                        dec = cipher.decrypt(sample, trial_key, preserve_layout=False)
+                        ll = ngram_log_likelihood(dec, lang)
+                        if ll > best_ll + 1e-4:
+                            best_ll = ll
+                            best_col_shift = cand_shift
+                            changed = True
                 chosen_shifts[col_idx] = best_col_shift
             if not changed:
                 break
@@ -110,12 +173,17 @@ def _evaluate_candidate_lengths(
     cipher = VigenereCipher()
     candidates: list[dict[str, Any]] = []
     seen: set[int] = set()
+    layout_sample = ciphertext if (preserve_layout and len(alpha) <= 90) else None
     for length in candidate_lengths:
         if length < 1 or length in seen or length > max(1, len(alpha) // 2):
             continue
         seen.add(length)
         key = _solve_columns_for_length(
-            alpha, length, lang, refine_with_quadgrams=refine_with_quadgrams
+            alpha,
+            length,
+            lang,
+            refine_with_quadgrams=refine_with_quadgrams,
+            layout_sample=layout_sample,
         )
         plaintext = cipher.decrypt(ciphertext, key, preserve_layout=preserve_layout)
         l_score = linguistic_score(plaintext, lang)
@@ -129,11 +197,23 @@ def _evaluate_candidate_lengths(
                 "ngram_ll": round(ll, 4),
             }
         )
-    # Prefer higher linguistic score; break ties in favor of shorter fundamental period
-    candidates.sort(
-        key=lambda item: (round(item["linguistic_score"], 1), -item["key_length"]),
-        reverse=True,
-    )
+
+    # Guard against overfitting long keys on short columns (< 5 chars/col) and redundant multiples
+    scores_by_len = {item["key_length"]: item["linguistic_score"] for item in candidates}
+    def _rank_key(item: dict[str, Any]) -> tuple[float, int]:
+        klen = item["key_length"]
+        avg_col = len(alpha) / max(klen, 1)
+        penalty = max(0.0, (5.0 - avg_col) * 4.5)
+        if avg_col < 15.0 and klen >= 4:
+            for div in range(2, klen // 2 + 1):
+                div_score = scores_by_len.get(div, 0.0)
+                if klen % div == 0 and div_score >= 65.0:
+                    penalty = max(penalty, 5.0 * (klen / div - 1))
+                elif klen % div == 0 and div_score >= 55.0:
+                    penalty = max(penalty, 2.5 * (klen / div - 1))
+        return (round(item["linguistic_score"] - penalty, 2), -klen)
+
+    candidates.sort(key=_rank_key, reverse=True)
     return candidates
 
 
@@ -381,6 +461,10 @@ class VigenereHybridAttack(CryptanalysisAttack):
             for div in range(2, primary // 2 + 1):
                 if primary % div == 0 and div not in candidate_lengths:
                     candidate_lengths.append(div)
+        if len(alpha) < 50:
+            for small_len in (2, 3, 4):
+                if small_len <= max(1, len(alpha) // 3) and small_len not in candidate_lengths:
+                    candidate_lengths.append(small_len)
 
         candidates = _evaluate_candidate_lengths(
             ciphertext,

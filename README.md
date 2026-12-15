@@ -16,7 +16,7 @@ Banc d'essai expérimental de cryptanalyse classique pour l'implémentation, la 
 - **Sept techniques d'attaque comparables (`crypto_bench/attacks/`)** :
   - *César* : Force brute classée linguistiquement (`caesar_brute_force`, avec support ASCII-95) vs analyse fréquentielle directe (`caesar_frequency`).
   - *Substitution* : alignement fréquentiel simple (`substitution_frequency`) vs recuit simulé multi-départs avec polissage 2-opt, lexical et des élisions (`substitution_heuristic`).
-  - *Vigenère* : Kasiski seul (`vigenere_kasiski`), IoC périodique seul (`vigenere_ioc`) et méthode hybride Kasiski + IoC + colonnes $\chi^2$ + polissage exhaustif des colonnes courtes et raffinement par quadrigrammes (`vigenere_hybrid`).
+  - *Vigenère* : Kasiski seul (`vigenere_kasiski`), IoC périodique seul (`vigenere_ioc`) et méthode hybride Kasiski + IoC + colonnes $\chi^2$ avec recherche combinatoire sur clés courtes, régularisation anti-surapprentissage et raffinement par quadrigrammes (`vigenere_hybrid`).
 - **Classificateur aveugle adaptatif (`crypto_bench/classifier/`)** :
   - Identifie automatiquement la langue (FR/EN) et la famille d'un cryptogramme inconnu, puis vérifie les hypothèses concurrentes.
   - Garde-fous pour messages courts : avertissement sous `50` lettres, blocage du sur-apprentissage monoalphabétique sous `35` lettres et exposition des hypothèses alternatives.
@@ -61,7 +61,7 @@ L'interface s'ouvre sur `http://127.0.0.1:8050` avec :
 ## 3. Utilisation en ligne de commande (CLI)
 
 ```bash
-# Exécuter la suite de tests unitaires (13 tests)
+# Exécuter la suite de tests unitaires (14 tests)
 py -m unittest discover -s tests -v
 
 # Analyser un cryptogramme inconnu en mode aveugle
@@ -130,5 +130,5 @@ Classical-cryptanalysis-workbench/
 │   └── results/                   # Exports CSV/JSON (dont échecs) et 6 graphiques PNG
 ├── notebooks/
 │   └── analyse_experimentale.ipynb # Notebook d'analyse reproductible
-└── tests/                         # Suite de 13 tests unitaires (unittest)
+└── tests/                         # Suite de 14 tests unitaires (unittest)
 ```

@@ -9,7 +9,7 @@ from typing import Any
 
 from crypto_bench.ciphers import CaesarCipher, SubstitutionCipher, VigenereCipher
 from crypto_bench.classifier import BlindCryptanalyzer
-from crypto_bench.stats import kasiski_examination, periodic_ioc, shannon_entropy
+from crypto_bench.stats import kasiski_examination, periodic_ioc, shannon_entropy, word_hit_rate
 from crypto_bench.utils.text import count_punctuation, normalize_alpha
 
 _ID_PREFIX_RE = re.compile(
@@ -125,8 +125,14 @@ def load_challenge_items(
     return parse_challenge_text(content, split_mode=split_mode)
 
 
-def _quality_status(score: float, alpha_len: int) -> str:
-    if alpha_len < 25 or score < 52.0:
+def _quality_status(score: float, alpha_len: int, word_hit: float | None = None) -> str:
+    if alpha_len < 12 or score < 52.0:
+        return "INCERTAIN"
+    if alpha_len < 25:
+        if (score >= 70.0 and word_hit is not None and word_hit >= 0.5) or (
+            score >= 60.0 and word_hit is not None and word_hit >= 0.6
+        ):
+            return "MODÉRÉ"
         return "INCERTAIN"
     if alpha_len < 50 or score < 70.0:
         return "MODÉRÉ"
@@ -202,7 +208,11 @@ def solve_challenge_batch(
             "statistical_prediction": stat.predicted_cipher,
             "final_cipher": res.final_cipher,
             "confidence": stat.confidence,
-            "quality_status": _quality_status(score, alpha_len),
+            "quality_status": _quality_status(
+                score,
+                alpha_len,
+                word_hit_rate(res.attack_result.recovered_plaintext, res.detected_language),
+            ),
             "selected_attack": res.selected_attack,
             "indexing_mode": res.attack_result.diagnostics.get("indexing_mode", "letters_only"),
             "recovered_key": res.attack_result.recovered_key,
